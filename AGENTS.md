@@ -32,8 +32,7 @@ browser.
   words only that wrapper renders, or for where it puts what is inside it.
   Look at the page in a browser before saying it renders.
 - **The Canvas wrappers and the screenshots are GPL-2.0-or-later, and the rest
-  is MIT.** `docs/poster.webp` and `docs/poster-wide.webp` show the template's
-  photos.
+  is MIT.** The screenshots in `docs/` show the template's photos.
   `components/druxt/canvas/sdc/dashi-theme/` and `utils/dashi.js` follow the
   Dashi theme's component definitions for what each option means. Write the
   markup and the classes yourself: nothing is copied from the theme's
@@ -116,9 +115,11 @@ named after its id: `sdc.dashi_theme.lead-text` is
 
 - Inputs arrive as props in camelCase. An input named `style` or `class`
   cannot be a prop in Vue 2: read it from `canvas.inputs`.
-- A wrapper for a code component, `js.*`, is named in full at the top of
-  `components/`. Nuxt 2 drops a folder's name from a component's name when the
-  file's name starts with a word of it.
+- A wrapper for a code component is in `components/druxt/canvas/js/`, where its
+  id says: `js.acme_banner` is `AcmeBanner.vue`, and `js.druxt_card` is
+  `druxt/Card.vue`. The word "druxt" has to be a folder: Nuxt 2 drops the
+  folders' names from a component's name when the file's own name begins with
+  one of them.
 - Tailwind writes a class only when it reads the whole name in a file. Where
   an option arrives from Drupal as a value, map each value to its classes in
   `utils/dashi.js`, and never build a class name from parts.

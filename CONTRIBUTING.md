@@ -21,8 +21,9 @@ own lock file. Install them when you mean to change something:
 npm run tools:install
 ```
 
-That also enables the committed hooks in `.githooks/`. The tools need Node 22,
-which `.mise.toml` pins. The site itself runs on Node 18 and later.
+That also enables the committed hooks in `.githooks/`, unless git already runs
+hooks from another directory. The tools need Node 22, which `.mise.toml` pins.
+The site itself runs on Node 18 and later.
 
 Install both before you commit. The pre-commit hook runs knip, which reads the
 site's installed packages to tell a dependency from a file, and reports the

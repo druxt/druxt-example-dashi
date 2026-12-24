@@ -1,0 +1,16 @@
+{
+  "name": "example-smoke",
+  "private": true,
+  "description": "The browser that runs the smoke spec, kept out of the example's own install.",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/dev.mjs",
+        "nuxt.config.js",
+        "tailwind.config.js",
+        "layouts/*.vue",
+        "demo/{module,plugin}.js",
+        "test/**/*.test.mjs",
+      ],
+      "project": [
+        "scripts/**/*.mjs",
+        "test/**/*.test.mjs",
+        "components/**/*.vue",
+        "layouts/**/*.vue",
+        "mixins/**/*.js",
+        "utils/**/*.js",
+        "demo/**/*.{js,vue}",
+        "tailwind.config.js",
+      ],
+      // None of these is imported by the site's own files. The mock's command
+      // loads the preset's package by the preset's name. axios and webpack are
+      // named so that the version installed at the root, which Druxt and
+      // Nuxt 2 load, is the one chosen here. scripts/start.mjs runs nuxt as a
+      // command. nuxt.config.js names tailwindcss as a PostCSS plugin, which
+      // Nuxt loads by that name.
+      "ignoreDependencies": ["axios", "decoupled-drupal-mock-*", "nuxt", "tailwindcss", "webpack"],
+    },
+    // The smoke spec and Playwright, a package of their own for the same
+    // reason the tools are.
+    "test": {
+      "entry": ["playwright.config.mjs", "smoke.spec.mjs"],
+      "project": ["playwright.config.mjs", "smoke.spec.mjs"],
+    },
+    // Not an npm workspace, on purpose: the root's install must not bring the
+    // tools with it. Named here so their dependencies are checked all the same.
+    "tools": {
+      "entry": ["*.{mjs,cjs}"],
+      "project": ["*.{mjs,cjs}"],
+    },
+  },
+}
