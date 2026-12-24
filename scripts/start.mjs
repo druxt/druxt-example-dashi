@@ -212,36 +212,32 @@ export const ready = async ({ url, attempts = 120, wait = 500 } = {}) => {
 }
 
 /**
- * Whether an address answers within a time limit, with what is asked for.
- *
- * @param {string} url - The address.
- * @param {number} timeout - Milliseconds to wait for an answer.
- * @param {(response: Response) => boolean | Promise<boolean>} is - Tells the answer from another server's.
- * @returns {Promise<boolean>} True when it answers in time.
- */
-const answers = (url, timeout, is) =>
-  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeout) })
-    .then(is)
-    .catch(() => false)
-
-/** Whether an answer is this site's: the loading page, or a page from Nuxt. */
-const ours = async (response) =>
-  response.headers.has('x-holding') ||
-  /window\.__NUXT__|nuxt_loading_screen/.test(await response.text())
-
-/**
- * Whether the demo is already running: its mock answers, and so does the site
- * at the address it would report, and not another server. A codespace runs `npm run dev` each time the
+ * Whether the demo is already running: its mock answers, and so does its own
+ * server at the address it would report. Every example uses the same ports, so
+ * the server names its demo. A codespace runs `npm run dev` each time the
  * reader reconnects, while the demo started the last time may still be running.
  *
  * @param {object} options - Where to ask.
  * @param {string} options.url - The mock's address.
  * @param {string} options.site - The site's address.
+ * @param {string} options.name - The demo's name.
  * @param {number} [options.timeout] - Milliseconds to wait for each to answer.
  * @returns {Promise<boolean>} True when both answer.
  */
-export const running = async ({ url, site, timeout = 1000 }) =>
-  (await answers(url, timeout, () => true)) && (await answers(site, timeout, ours))
+export const running = async ({ url, site, name, timeout = 1000 }) => {
+  const ask = (address) =>
+    fetch(address, {
+      headers: { 'X-Holding': 'ask' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeout),
+    })
+  try {
+    await ask(url)
+    return (await ask(site)).headers.get('x-demo') === name
+  } catch {
+    return false
+  }
+}
 
 /**
  * Starts the mock, then Nuxt, with the loading page in front where it can be.
@@ -269,7 +265,7 @@ export const main = async (argv, parts = {}) => {
   // Starting a second demo would fail on the mock's port, with advice about
   // naming another port that does not apply, while the first one still serves.
   const site = address(asked)
-  if (drupal.mock && asked.front && (await use.running({ url: api, site }))) {
+  if (drupal.mock && asked.front && (await use.running({ url: api, site, name: PRESET }))) {
     use.log(`The demo is already running: open ${site}`)
     return
   }
@@ -282,7 +278,7 @@ export const main = async (argv, parts = {}) => {
     ? await use.spare(asked.port + 1, drupal.mock ? [drupal.port] : [])
     : null
   const front = inner
-    ? await use.hold({ port: asked.port, host: asked.host, inner }).catch(() => null)
+    ? await use.hold({ port: asked.port, host: asked.host, inner, name: PRESET }).catch(() => null)
     : null
   const group = use.together()
 

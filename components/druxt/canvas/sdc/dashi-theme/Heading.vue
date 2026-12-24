@@ -18,7 +18,7 @@
 <template>
   <component :is="`h${level}`" class="w-full font-serif font-semibold tracking-tight" :class="[size, color, side]">
     <NuxtLink v-if="link" :to="url" class="hover:text-primary">{{ headingText }}</NuxtLink>
-    <a v-else-if="url" :href="url" class="hover:text-primary">{{ headingText }}</a>
+    <a v-else-if="elsewhere" :href="url" class="hover:text-primary">{{ headingText }}</a>
     <template v-else>{{ headingText }}</template>
   </component>
 </template>
@@ -26,7 +26,7 @@
 <script>
 import { DruxtCanvasComponentMixin } from '@druxt-contrib/canvas'
 
-import { ALIGN, HEADING_LEVEL_SIZE, HEADING_SIZE, TEXT_COLOR, internal } from '~/utils/dashi'
+import { ALIGN, HEADING_LEVEL_SIZE, HEADING_SIZE, TEXT_COLOR, internal, linkable } from '~/utils/dashi'
 
 export default {
   mixins: [DruxtCanvasComponentMixin],
@@ -40,6 +40,7 @@ export default {
   },
   computed: {
     color: ({ textColor }) => TEXT_COLOR[textColor] || '',
+    elsewhere: ({ url }) => linkable(url),
     link: ({ url }) => internal(url),
     side: ({ align }) => ALIGN[align] || ALIGN.left,
     size: ({ level, textSize }) => HEADING_SIZE[textSize] || HEADING_LEVEL_SIZE[level],

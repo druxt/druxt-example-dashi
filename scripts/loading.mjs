@@ -102,13 +102,15 @@ export const spare = async (from, taken = []) => {
  * @param {number} site.port - The port to hold, which the preview shows.
  * @param {string} site.host - The host to listen on, as Nuxt was given it.
  * @param {number} site.inner - The port Nuxt listens on, on this machine.
+ * @param {string} [site.name] - The demo's name, which tells it from another
+ *   that has the port.
  * @param {number} [site.patience] - How long, in ms, Nuxt has to answer at all
  *   before the terminal says that it has not.
  * @returns {Promise<{ say: (text: string) => void, watch: () => void, close: () => void }>}
  *   `say` sets the line under the logo, `watch` starts asking Nuxt for a
  *   page worth showing, and `close` gives the port back.
  */
-export const hold = ({ port, host, inner, patience = 120000 }) =>
+export const hold = ({ port, host, inner, name = '', patience = 120000 }) =>
   new Promise((resolve, reject) => {
     const nuxt = { host: '127.0.0.1', port: inner }
     let line = 'Starting the mock Drupal...'
@@ -120,6 +122,7 @@ export const hold = ({ port, host, inner, patience = 120000 }) =>
       if (request.headers['x-holding'] === 'ask') {
         response.writeHead(204, {
           'Cache-Control': 'no-store',
+          'X-Demo': name,
           ...(live ? {} : { 'X-Holding': encodeURIComponent(line) }),
         })
         return response.end()
@@ -183,7 +186,8 @@ export const hold = ({ port, host, inner, patience = 120000 }) =>
         try {
           const signal = AbortSignal.timeout(60000)
           const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`, { signal })).text()
-          clearTimeout(late)
+          // Another server on the port is no answer from Nuxt.
+          if (/__NUXT__|nuxt_loading_screen/.test(html)) clearTimeout(late)
           if (live || !worthShowing(html)) return
           live = true
           clearInterval(timer)
