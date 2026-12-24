@@ -65,6 +65,8 @@ export const take = (args, long, short) => {
     const arg = args[index]
     if (arg === long || arg === short) value = args[++index]
     else if (arg.startsWith(`${long}=`)) value = arg.slice(long.length + 1)
+    // The short name with its value after it, as in `-p4000`.
+    else if (arg.startsWith(short) && !arg.startsWith('--')) value = arg.slice(2).replace(/^=/, '')
     else rest.push(arg)
   }
   return { value, rest }
@@ -210,22 +212,26 @@ export const ready = async ({ url, attempts = 120, wait = 500 } = {}) => {
 }
 
 /**
- * Whether an address answers at all, a redirect or an error page included,
- * within a time limit.
+ * Whether an address answers within a time limit, with what is asked for.
  *
  * @param {string} url - The address.
  * @param {number} timeout - Milliseconds to wait for an answer.
+ * @param {(response: Response) => boolean | Promise<boolean>} is - Tells the answer from another server's.
  * @returns {Promise<boolean>} True when it answers in time.
  */
-const answers = (url, timeout) =>
-  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeout) }).then(
-    () => true,
-    () => false
-  )
+const answers = (url, timeout, is) =>
+  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeout) })
+    .then(is)
+    .catch(() => false)
+
+/** Whether an answer is this site's: the loading page, or a page from Nuxt. */
+const ours = async (response) =>
+  response.headers.has('x-holding') ||
+  /window\.__NUXT__|nuxt_loading_screen/.test(await response.text())
 
 /**
  * Whether the demo is already running: its mock answers, and so does the site
- * at the address it would report. A codespace runs `npm run dev` each time the
+ * at the address it would report, and not another server. A codespace runs `npm run dev` each time the
  * reader reconnects, while the demo started the last time may still be running.
  *
  * @param {object} options - Where to ask.
@@ -235,7 +241,7 @@ const answers = (url, timeout) =>
  * @returns {Promise<boolean>} True when both answer.
  */
 export const running = async ({ url, site, timeout = 1000 }) =>
-  (await answers(url, timeout)) && (await answers(site, timeout))
+  (await answers(url, timeout, () => true)) && (await answers(site, timeout, ours))
 
 /**
  * Starts the mock, then Nuxt, with the loading page in front where it can be.

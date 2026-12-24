@@ -75,7 +75,7 @@ export const address = ({ host, port }) => {
  *
  * @param {number} from - The first port to try.
  * @param {number[]} [taken] - Ports to pass over, as they are spoken for.
- * @returns {Promise<number|null>} The port, or null when the next twenty are all in use.
+ * @returns {Promise<number|null>} The port, or null when none of the next twenty can be used.
  */
 export const spare = async (from, taken = []) => {
   const free = (port) =>
@@ -84,7 +84,7 @@ export const spare = async (from, taken = []) => {
       probe.once('error', () => resolve(false))
       probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)))
     })
-  for (let port = from; port < from + 20; port++) {
+  for (let port = from; port < Math.min(from + 20, 65536); port++) {
     if (!taken.includes(port) && (await free(port))) return port
   }
   return null
@@ -99,11 +99,13 @@ export const spare = async (from, taken = []) => {
  * @param {number} site.port - The port to hold, which the preview shows.
  * @param {string} site.host - The host to listen on, as Nuxt was given it.
  * @param {number} site.inner - The port Nuxt listens on, on this machine.
+ * @param {number} [site.patience] - How long, in ms, Nuxt has to answer at all
+ *   before the terminal says that it has not.
  * @returns {Promise<{ say: (text: string) => void, watch: () => void, close: () => void }>}
  *   `say` sets the line under the logo, `watch` starts asking Nuxt for a
  *   page worth showing, and `close` gives the port back.
  */
-export const hold = ({ port, host, inner }) =>
+export const hold = ({ port, host, inner, patience = 120000 }) =>
   new Promise((resolve, reject) => {
     const nuxt = { host: '127.0.0.1', port: inner }
     let line = 'Starting the mock Drupal...'
@@ -150,10 +152,19 @@ export const hold = ({ port, host, inner }) =>
       socket.on('error', () => upstream.destroy())
     })
     let timer
+    let late
     const watch = () => {
+      // Nuxt takes another port when something else takes this one first, and
+      // then nothing would say why the page stays.
+      late = setTimeout(() => {
+        console.warn(
+          `Nuxt has not answered on port ${inner} yet. If it names another port above, stop the demo and start it again.`
+        )
+      }, patience)
       timer = setInterval(async () => {
         try {
           const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`)).text()
+          clearTimeout(late)
           if (live || !worthShowing(html)) return
           live = true
           clearInterval(timer)
@@ -163,6 +174,7 @@ export const hold = ({ port, host, inner }) =>
     }
     const close = () => {
       clearInterval(timer)
+      clearTimeout(late)
       server.close()
       server.closeAllConnections()
     }

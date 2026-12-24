@@ -29,15 +29,11 @@ export default {
   mixins: [DruxtEntityMixin],
 
   // Druxt adds this to the request for the node, and puts what it brings
-  // back in `entity.included`.
+  // back in `entity.included`. Drupal refuses the request for a field that the
+  // content type does not have, so these are the ones both types have.
   druxt: {
     query: {
-      include: [
-        'field_featured_image.field_media_image',
-        'field_recipe_category',
-        'field_tags',
-        'uid',
-      ],
+      include: ['field_featured_image.field_media_image', 'field_tags', 'uid'],
     },
   },
 
@@ -49,10 +45,7 @@ export default {
       return ((this.related('uid')[0] || {}).attributes || {}).display_name || ''
     },
 
-    /** The recipe's categories and the node's tags, by name. */
-    categories() {
-      return this.related('field_recipe_category').map((term) => term.attributes.name)
-    },
+    /** The node's tags, by name. */
     tags() {
       return this.related('field_tags').map((term) => term.attributes.name)
     },

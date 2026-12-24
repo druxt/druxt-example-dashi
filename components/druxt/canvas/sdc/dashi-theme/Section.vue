@@ -23,9 +23,9 @@ import { MOBILE_COLUMNS, SECTION_COLUMNS, SURFACE, length } from '~/utils/dashi'
 export default {
   mixins: [DruxtCanvasComponentMixin],
   // What a view inside the section asks for: components/druxt/view/ has the
-  // wrappers that read it.
+  // wrappers that read it. This component itself, so a change reaches them.
   provide() {
-    return { section: { viewsColumns: this.viewsColumns } }
+    return { section: this }
   },
   props: {
     backgroundColor: { type: String, default: '' },

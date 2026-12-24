@@ -57,7 +57,15 @@ import pageHead from '~/mixins/page-head'
 
 export default {
   mixins: [node, pageHead],
+  // What every node's wrapper asks for, and the categories only a recipe has.
+  druxt: {
+    query: { include: [...node.druxt.query.include, 'field_recipe_category'] },
+  },
   computed: {
+    /** The recipe's categories, by name. */
+    categories() {
+      return this.related('field_recipe_category').map((term) => term.attributes.name)
+    },
     directions: ({ attributes }) => (attributes.field_content || {}).processed || '',
     ingredients: ({ attributes }) =>
       (attributes.field_ingredients || []).map((ingredient) => ingredient.trim()).filter(Boolean),

@@ -32,5 +32,13 @@ export default {
   computed: {
     id: ({ filter }) => `search-${(filter.expose || {}).identifier || 'keywords'}`,
   },
+  watch: {
+    // The words can change with the page's address, as when a link goes back to
+    // the search page with none. The same value back again emits nothing.
+    value(words) {
+      this.model = words
+      this.keywords = words || ''
+    },
+  },
 }
 </script>

@@ -32,4 +32,5 @@ Changes to this example are recorded here. The format is
   text and where the layout components put them.
 - A guide with four things to try, in `DEMO.md` and on the card in the site.
 - A licence for the Canvas wrappers of Dashi's components and the class
-  tables they share, GPL-2.0-or-later. The rest of the example is MIT.
+  tables they share, GPL-2.0-or-later. The screenshots are under it too, as
+  they show the template's photos. The rest of the example is MIT.

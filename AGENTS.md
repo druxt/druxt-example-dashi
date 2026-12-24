@@ -31,7 +31,9 @@ browser.
   new Canvas component needs a wrapper, and the smoke spec needs to look for
   words only that wrapper renders, or for where it puts what is inside it.
   Look at the page in a browser before saying it renders.
-- **The Canvas wrappers are GPL-2.0-or-later, and the rest is MIT.**
+- **The Canvas wrappers and the screenshots are GPL-2.0-or-later, and the rest
+  is MIT.** `docs/poster.webp` and `docs/poster-wide.webp` show the template's
+  photos.
   `components/druxt/canvas/sdc/dashi-theme/` and `utils/dashi.js` follow the
   Dashi theme's component definitions for what each option means. Write the
   markup and the classes yourself: nothing is copied from the theme's
