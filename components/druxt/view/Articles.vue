@@ -1,0 +1,20 @@
+<!-- The "Articles" view: every article on the articles page. Druxt Views draws
+     each row as the node in the display's view mode, here a card. -->
+<template>
+  <div>
+    <div class="grid gap-6" :class="columns">
+      <slot name="results" />
+    </div>
+    <div class="mt-8 empty:hidden">
+      <slot name="pager" />
+    </div>
+  </div>
+</template>
+
+<script>
+import view from '~/mixins/view'
+
+export default {
+  mixins: [view],
+}
+</script>
