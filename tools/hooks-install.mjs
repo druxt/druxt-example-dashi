@@ -3,6 +3,9 @@
 // repository carries, so without this a clone has the hooks on disk and none
 // of them running.
 //
+// A clone that already runs hooks from somewhere else keeps them, whether the
+// setting is its own or the machine's.
+//
 // Quiet on failure: a CI install runs this too, in a container that will
 // never make a commit, and an install from a copy with no git has no hooks to
 // enable.
@@ -13,6 +16,18 @@ const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'pipe', '
 try {
   git('rev-parse', '--git-dir')
 } catch {
+  process.exit(0)
+}
+
+let current = ''
+try {
+  current = String(git('config', 'core.hooksPath')).trim()
+} catch {
+  // Git answers a setting nobody made with a failure.
+}
+if (current && current !== '.githooks') {
+  console.warn(`Git already runs hooks from ${current}, so they stay.`)
+  console.warn("For this repository's: git config core.hooksPath .githooks")
   process.exit(0)
 }
 

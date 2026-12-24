@@ -139,7 +139,9 @@ describe('from the command line', () => {
 
 describe('the hooks installer', () => {
   const installer = here('../tools/hooks-install.mjs')
-  const install = (cwd) => spawnSync(process.execPath, [installer], { cwd, encoding: 'utf8' })
+  // The machine's own git settings stay out of it.
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' }
+  const install = (cwd) => spawnSync(process.execPath, [installer], { cwd, env, encoding: 'utf8' })
 
   test('points a clone at the committed hooks', () => {
     execFileSync('git', ['-C', root, 'init', '--quiet'])
@@ -148,6 +150,17 @@ describe('the hooks installer', () => {
     expect(
       execFileSync('git', ['-C', root, 'config', 'core.hooksPath'], { encoding: 'utf8' })
     ).toBe('.githooks\n')
+  })
+
+  test('leaves the hooks a clone already runs', () => {
+    execFileSync('git', ['-C', root, 'init', '--quiet'])
+    execFileSync('git', ['-C', root, 'config', 'core.hooksPath', '../hooks'])
+    const result = install(tools)
+    expect(result).toMatchObject({ status: 0, stdout: '' })
+    expect(result.stderr).toContain('Git already runs hooks from ../hooks')
+    expect(
+      execFileSync('git', ['-C', root, 'config', 'core.hooksPath'], { encoding: 'utf8' })
+    ).toBe('../hooks\n')
   })
 
   test('does nothing, quietly, outside a git checkout', () => {

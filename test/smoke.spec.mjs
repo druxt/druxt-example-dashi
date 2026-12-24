@@ -49,6 +49,15 @@ const box = async (locator) => {
   return locator.boundingBox()
 }
 
+// The port answers with the loading page, then with Nuxt's build progress, long
+// before it answers with the site.
+test.beforeAll('the site is up', async ({ request }) => {
+  test.setTimeout(300000)
+  await expect
+    .poll(async () => (await request.get('/')).text(), { timeout: 290000 })
+    .toContain('window.__NUXT__')
+})
+
 test.describe('smoke', () => {
   test('the front page is the Canvas page Drupal names as its home', async ({ page }) => {
     await page.goto('/')
