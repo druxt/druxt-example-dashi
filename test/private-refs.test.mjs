@@ -38,6 +38,12 @@ describe('findPrivateRefs', () => {
     ['http://012.0.0.014/', '012.0.0.014'],
     ['http://169.254.1.20/', '169.254.1.20'],
     ['http://forge.home.arpa/', 'forge.home.arpa'],
+    ['https://user@example.org@forge.local/project', 'forge.local'],
+    ['http://forge%2elocal/', 'forge.local'],
+    ['http://%66orge.local/', 'forge.local'],
+    ['http://forge\u3002local/', 'forge.local'],
+    ['http://10.0.0.12\\@example.org/', '10.0.0.12'],
+    ['http://user@example.org@forge.local, and more', 'forge.local'],
     ['http://forge.local?contact=user@example.org', 'forge.local'],
     ['http://127.cms.internal/', '127.cms.internal'],
     ['1http://forge.local/', 'forge.local'],
@@ -48,6 +54,13 @@ describe('findPrivateRefs', () => {
 
   test('finds the host behind a user and a token', () => {
     expect(hosts('https://oauth2:secret@forge.local/group/project.git')).toEqual(['forge.local'])
+  })
+
+  test('finds a URL inside another, and each once', () => {
+    expect(hosts('https://example.org/?next=http://forge.local/ http://nas.lan')).toEqual([
+      'forge.local',
+      'nas.lan',
+    ])
   })
 
   test('finds the host when a full stop ends the sentence', () => {

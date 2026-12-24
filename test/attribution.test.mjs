@@ -100,42 +100,19 @@ describe('the script the pipeline runs', () => {
     expect(whole.status).toBe(0)
   })
 
-  describe('with the API', () => {
-    let bin
-    beforeAll(() => {
-      bin = mkdtempSync(join(tmpdir(), 'attribution-bin-'))
-    })
-    afterAll(() => rmSync(bin, { recursive: true, force: true }))
+  test('rejects a trailer that goes on over the next line', () => {
+    const folded = assistants[1].replace(`${KEY} `, `${KEY}\n `)
+    expect(check({ MERGE_REQUEST_DESCRIPTION: `A change.\n\n${folded}` }).status).toBe(1)
+    const person = people[0].replace(`${KEY} `, `${KEY}\n `)
+    expect(check({ MERGE_REQUEST_DESCRIPTION: `A change.\n\n${person}` }).status).toBe(0)
+  })
 
-    /** Runs the script with a curl that answers the merge request with this body. */
-    const answered = (body, variables = {}) => {
-      writeFileSync(join(bin, 'answer'), body)
-      writeFileSync(join(bin, 'curl'), `#!/bin/sh\ncat '${join(bin, 'answer')}'\n`, { mode: 0o755 })
-      return check({
-        PATH: `${bin}:${process.env.PATH}`,
-        GITLAB_API_TOKEN: 'token',
-        CI_API_V4_URL: 'http://gitlab.example.org/api/v4',
-        CI_PROJECT_ID: '1',
-        CI_MERGE_REQUEST_IID: '1',
-        ...variables,
-      })
-    }
-
-    test('reads the description from the answer, an empty one included', () => {
-      expect(
-        answered(JSON.stringify({ description: `A change.\n\n${assistants[0]}` })).status
-      ).toBe(1)
-      expect(answered(JSON.stringify({ description: null })).status).toBe(0)
-    })
-
-    test('takes an answer that does not parse as no description, and reads the variables', () => {
-      const refused = answered('<html>Bad gateway</html>')
-      expect(refused.status).toBe(2)
-      expect(refused.stderr).toMatch(/description is not available/)
-      const fallback = answered('<html>Bad gateway</html>', {
-        MERGE_REQUEST_DESCRIPTION: `A change.\n\n${assistants[0]}`,
-      })
-      expect(fallback.status).toBe(1)
-    })
+  test('does not pass files git cannot read', () => {
+    const index = join(repo, 'broken-index')
+    writeFileSync(index, 'not an index')
+    const broken = check({ GIT_INDEX_FILE: index })
+    rmSync(index)
+    expect(broken.status).toBe(2)
+    expect(broken.stderr).toMatch(/cannot list the tracked files/)
   })
 })

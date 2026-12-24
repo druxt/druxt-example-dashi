@@ -3,13 +3,14 @@
 // repository carries, so without this a clone has the hooks on disk and none
 // of them running.
 //
-// A clone that already runs hooks from somewhere else keeps them, whether the
-// setting is its own or the machine's.
+// A clone that already runs hooks keeps them, whether git finds them in its own
+// directory or by a setting of the clone or the machine.
 //
 // Quiet on failure: a CI install runs this too, in a container that will
 // never make a commit, and an install from a copy with no git has no hooks to
 // enable.
 import { execFileSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
 
 const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] })
 
@@ -23,7 +24,14 @@ let current = ''
 try {
   current = String(git('config', 'core.hooksPath')).trim()
 } catch {
-  // Git answers a setting nobody made with a failure.
+  // Git answers a setting nobody made with a failure. Its own directory is
+  // then the one in use, where the samples it comes with do nothing.
+  try {
+    const own = String(git('rev-parse', '--git-path', 'hooks')).trim()
+    if (readdirSync(own).some((file) => !file.endsWith('.sample'))) current = own
+  } catch {
+    // No directory, so no hooks.
+  }
 }
 if (current && current !== '.githooks') {
   console.warn(`Git already runs hooks from ${current}, so they stay.`)

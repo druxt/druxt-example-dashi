@@ -163,6 +163,14 @@ describe('the hooks installer', () => {
     ).toBe('../hooks\n')
   })
 
+  test("leaves the hooks in git's own directory", () => {
+    execFileSync('git', ['-C', root, 'init', '--quiet'])
+    mkdirSync(join(root, '.git/hooks'), { recursive: true })
+    writeFileSync(join(root, '.git/hooks/pre-commit'), '#!/bin/sh\n')
+    expect(install(root).stderr).toContain('Git already runs hooks from .git/hooks')
+    expect(spawnSync('git', ['-C', root, 'config', '--local', 'core.hooksPath']).status).toBe(1)
+  })
+
   test('does nothing, quietly, outside a git checkout', () => {
     expect(install(tools)).toMatchObject({ status: 0, stdout: '', stderr: '' })
   })

@@ -66,6 +66,38 @@ function normal(written) {
 }
 
 /**
+ * Whether only a private network resolves a host.
+ *
+ * @param {string} host - The host, in any spelling.
+ * @returns {boolean} True for a private one.
+ */
+function isPrivate(host) {
+  const judged = normal(host)
+  if (ALLOWED.some((pattern) => pattern.test(judged))) return false
+  return PRIVATE_HOST.some((pattern) => pattern.test(judged))
+}
+
+/**
+ * What follows a scheme, for a URL parser to find the host in: it may be
+ * percent-encoded, or behind more than one `@`, where a pattern reads another.
+ */
+const URL_AFTER = /:\/\/(?=([^\s"'`<>]{1,2048}))/g
+
+/**
+ * The host a browser takes from what follows a scheme.
+ *
+ * @param {string} rest - The URL without its scheme.
+ * @returns {string|undefined} The host, or nothing when it is no URL.
+ */
+function parsed(rest) {
+  try {
+    return new URL(`http://${rest}`).hostname.replace(/^\[|\]$|[^\w\]]+$/g, '')
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Every private host a text refers to, with the line it is on.
  *
  * @param {string} text - The text.
@@ -74,16 +106,20 @@ function normal(written) {
 export function findPrivateRefs(text) {
   const found = []
   text.split('\n').forEach((line, index) => {
+    // By where each reference starts, so one that both readings find is one.
+    const refs = new Map()
+    for (const match of line.matchAll(URL_AFTER)) {
+      const host = parsed(match[1])
+      if (host && isPrivate(host)) refs.set(match.index, host)
+    }
     for (const match of line.matchAll(URL_HOST)) {
       // A bracketed address is whole as written, colons at its end included.
       // Any other host may have the sentence's punctuation after it.
       const host = match[1].startsWith('[') ? match[1].slice(1, -1) : match[1].replace(/[.:]+$/, '')
-      const judged = normal(host)
-      if (ALLOWED.some((pattern) => pattern.test(judged))) continue
-      if (PRIVATE_HOST.some((pattern) => pattern.test(judged))) {
-        found.push({ line: index + 1, host })
-      }
+      if (isPrivate(host)) refs.set(match.index, host)
     }
+    for (const [, host] of [...refs].sort(([a], [b]) => a - b))
+      found.push({ line: index + 1, host })
   })
   return found
 }

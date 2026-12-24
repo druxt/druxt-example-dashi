@@ -199,9 +199,12 @@ export function rewritten(report, list, lock = {}) {
   }
 }
 
-/** Runs npm's audit of what a visitor installs: no development dependencies. */
+/**
+ * Runs npm's audit of what a visitor installs: no development dependencies.
+ * Offline, npm reports no advisories at all, whatever a machine's own setting.
+ */
 function audit(root = ROOT) {
-  const result = spawnSync('npm', ['audit', '--omit=dev', '--json'], {
+  const result = spawnSync('npm', ['audit', '--omit=dev', '--offline=false', '--json'], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,

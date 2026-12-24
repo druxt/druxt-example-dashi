@@ -3,9 +3,9 @@
 // site's install does not carry a browser's tools: `npm ci --prefix test`.
 //
 // With nothing named, it starts the site as `npm run dev` does, on
-// SMOKE_PORT or 3000, and waits for the line that says the site is up: the
-// loading page answers on the port long before Nuxt does. With SMOKE_BASE_URL
-// it tests the site already running there, and starts nothing.
+// SMOKE_PORT or 3000, and waits for the port to answer. The loading page is
+// what answers first, so the spec waits for the site after that. With
+// SMOKE_BASE_URL it tests the site already running there, and starts nothing.
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -38,7 +38,7 @@ export default defineConfig({
     : {
         command: `npm run dev -- dev --port ${port}`,
         cwd: root,
-        wait: { stdout: /The demo is at/ },
+        url: baseURL,
         stdout: 'pipe',
         timeout: 300000,
         gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },

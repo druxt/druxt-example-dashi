@@ -144,7 +144,7 @@ lint:renovate:
 # The merge request's own commits. This repository squash-merges, so a prose
 # title becomes the commit subject and breaks the next push to the target.
 # The whole history, so a merge request that forked further back than a
-# shallow clone reaches still has a merge base with its target.
+# shallow clone reaches still has the commit it forked at.
 lint:commit:
   extends: .tools
   stage: lint
@@ -154,8 +154,7 @@ lint:commit:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
   script:
     - section_start "commitlint" "Validating commit messages"
-    - git fetch origin "+refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME:refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - npm run lint:commit -- --from "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --to HEAD --verbose
+    - npm run lint:commit -- --from "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --to HEAD --verbose
     - section_end "commitlint"
 
 # The work is the author's. No commit, merge request description or tracked
@@ -195,8 +194,9 @@ lint:shell:
   script:
     - shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh
 
-# yamllint covers this file and the GitHub workflow; actionlint covers the
-# workflow too, which nothing on the GitHub side lints before a push.
+# yamllint covers this file and the GitHub workflows; actionlint covers the
+# workflows too, which nothing on the GitHub side lints before a push. It runs
+# whatever yamllint finds, and the job fails for either.
 lint:yaml:
   stage: lint
   image: python:3.12-slim
@@ -208,7 +208,7 @@ lint:yaml:
   script:
     - section_start "yamllint" "Linting YAML"
     - pip install --quiet yamllint
-    - 'yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .github/workflows/'
+    - 'yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .github/workflows/ || touch yamllint-failed'
     - section_end "yamllint"
     - section_start "actionlint" "Linting GitHub workflows"
     - apt-get update -qq && apt-get install -y -qq curl > /dev/null
@@ -223,6 +223,7 @@ lint:yaml:
       tar -xzf actionlint.tar.gz actionlint
     - ./actionlint
     - section_end "actionlint"
+    - test ! -e yamllint-failed
 
 #
 # --- Secret detection ---

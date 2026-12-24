@@ -9,11 +9,9 @@
 # CI_COMMIT_BEFORE_SHA. With none of those only HEAD is read.
 #
 # Description: MERGE_REQUEST_DESCRIPTION, then CI_MERGE_REQUEST_DESCRIPTION.
-# When GITLAB_API_TOKEN, CI_API_V4_URL, CI_PROJECT_ID and CI_MERGE_REQUEST_IID
-# are all set the description is fetched instead, because the variable is cut
-# at 2700 characters and a footer sits at the end. On a merge request pipeline
-# with no description from either source the check refuses: passing over a
-# description it never read is not a pass.
+# GitLab cuts its variable at 2700 characters and a footer sits at the end, so
+# one that long is refused. So is a merge request pipeline with no description
+# from either source: passing over one it never read is not a pass.
 #
 # Files: every tracked text file, whatever the range.
 #
@@ -29,7 +27,7 @@ base=""
 for arg in "$@"; do
   case "$arg" in
     --files-only) files_only=1 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) base="$arg" ;;
   esac
 done
@@ -55,6 +53,9 @@ footer="generated (with|by).*(${tools}|\\bai\\b)"
 session='claude-'"session:|claude\\.ai/code/session"
 address='noreply'"@anthropic\\.com"
 pattern="(${trailer})|(${footer})|(${session})|(${address})"
+
+# A trailer's value may go on over indented lines, so those are joined to it.
+unfold() { awk '/^[[:blank:]]/ && NR > 1 { printf "%s", $0; next } { printf "%s%s", (NR > 1 ? "\n" : ""), $0 } END { print "" }'; }
 
 failures=0
 report() {
@@ -93,7 +94,7 @@ if [ "$files_only" -eq 0 ]; then
     short="$(git rev-parse --short "$sha")"
     while IFS= read -r line; do
       [ -n "$line" ] && report "commit ${short}: ${line}"
-    done < <(git log -1 --format=%B "$sha" | grep -iE "$pattern" || true)
+    done < <(git log -1 --format=%B "$sha" | unfold | grep -iE "$pattern" || true)
   done
 fi
 
@@ -104,59 +105,47 @@ if [ "$files_only" -eq 0 ]; then
   description=""
   have_description=0
 
-  if [ -n "${GITLAB_API_TOKEN:-}" ] && [ -n "${CI_API_V4_URL:-}" ] \
-    && [ -n "${CI_PROJECT_ID:-}" ] && [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
-    url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests/${CI_MERGE_REQUEST_IID}"
-    payload="$(curl -sSf --header "PRIVATE-TOKEN: ${GITLAB_API_TOKEN}" "$url" 2>/dev/null || true)"
-    # Read only when the answer parses. An answer that does not is no
-    # description at all, and the variables below are tried in its place.
-    if [ -n "$payload" ]; then
-      if command -v python3 >/dev/null 2>&1; then
-        if description="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("description") or "")' 2>/dev/null)"; then
-          have_description=1
-        fi
-      elif command -v node >/dev/null 2>&1; then
-        if description="$(printf '%s' "$payload" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).description||""))' 2>/dev/null)"; then
-          have_description=1
-        fi
-      fi
-      [ "$have_description" -eq 1 ] || description=""
-    fi
-  fi
-
-  if [ "$have_description" -eq 0 ]; then
-    if [ -n "${MERGE_REQUEST_DESCRIPTION+x}" ]; then
-      description="$MERGE_REQUEST_DESCRIPTION"
-      have_description=1
-    elif [ -n "${CI_MERGE_REQUEST_DESCRIPTION+x}" ]; then
-      description="$CI_MERGE_REQUEST_DESCRIPTION"
-      have_description=1
-      if [ "${#description}" -ge 2700 ]; then
-        echo "[ERROR] CI_MERGE_REQUEST_DESCRIPTION is cut at 2700 characters, so the rest of the description cannot be checked." >&2
-        echo "        Set GITLAB_API_TOKEN so the full description is read, or shorten the description." >&2
-        exit 2
-      fi
-    elif [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
-      echo "[ERROR] merge request pipeline, but the description is not available." >&2
-      echo "        GitLab exposes it as CI_MERGE_REQUEST_DESCRIPTION (16.0 and later); other platforms pass MERGE_REQUEST_DESCRIPTION." >&2
+  if [ -n "${MERGE_REQUEST_DESCRIPTION+x}" ]; then
+    description="$MERGE_REQUEST_DESCRIPTION"
+    have_description=1
+  elif [ -n "${CI_MERGE_REQUEST_DESCRIPTION+x}" ]; then
+    description="$CI_MERGE_REQUEST_DESCRIPTION"
+    have_description=1
+    if [ "${#description}" -ge 2700 ]; then
+      echo "[ERROR] CI_MERGE_REQUEST_DESCRIPTION is cut at 2700 characters, so the rest of the description cannot be checked." >&2
+      echo "        Shorten the description." >&2
       exit 2
     fi
+  elif [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
+    echo "[ERROR] merge request pipeline, but the description is not available." >&2
+    echo "        GitLab exposes it as CI_MERGE_REQUEST_DESCRIPTION (16.0 and later); other platforms pass MERGE_REQUEST_DESCRIPTION." >&2
+    exit 2
   fi
 
   if [ "$have_description" -eq 1 ]; then
     description_checked=1
     while IFS= read -r line; do
       [ -n "$line" ] && report "merge request description: ${line}"
-    done < <(printf '%s\n' "$description" | grep -iE "$pattern" || true)
+    done < <(printf '%s\n' "$description" | unfold | grep -iE "$pattern" || true)
   fi
 fi
 
 # --- tracked files -----------------------------------------------------------
 
-files_checked="$(git ls-files | wc -l | tr -d ' ')"
+if ! files="$(git ls-files)"; then
+  echo "[ERROR] git cannot list the tracked files." >&2
+  exit 2
+fi
+files_checked="$(printf '%s' "$files" | grep -c '')"
+found="$(git grep -nIiE "$pattern" -- .)"
+# 1 is no match. Anything above it is a search that did not finish.
+if [ "$?" -gt 1 ]; then
+  echo "[ERROR] git cannot search the tracked files." >&2
+  exit 2
+fi
 while IFS= read -r line; do
   [ -n "$line" ] && report "$line"
-done < <(git grep -nIiE "$pattern" -- . || true)
+done <<< "$found"
 
 # --- verdict -----------------------------------------------------------------
 
