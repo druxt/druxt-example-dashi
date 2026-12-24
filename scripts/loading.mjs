@@ -27,12 +27,15 @@ img { width: 220px; height: 166px; }
 <img src="${image}" alt="Druxt">
 <p></p>
 <script>
-// Asks for this address until the answer is no longer this page, then loads
-// it. Until then the answer carries the line to show. A failed request
-// changes nothing: the page stays.
+// Asks this server whether Nuxt is ready, then loads the page. Until then the
+// answer carries the line to show. A failed request changes nothing: the page
+// stays.
 setInterval(async () => {
   try {
-    const response = await fetch(location.href, { cache: 'no-store' })
+    const response = await fetch(location.href, {
+      cache: 'no-store',
+      headers: { 'X-Holding': 'ask' },
+    })
     const line = response.headers.get('x-holding')
     if (line === null) location.reload()
     else document.querySelector('p').textContent = decodeURIComponent(line)
@@ -111,6 +114,16 @@ export const hold = ({ port, host, inner, patience = 120000 }) =>
     let line = 'Starting the mock Drupal...'
     let live = false
     const server = createServer((request, response) => {
+      // The loading page's question is answered here. Passed on, each one
+      // would have Nuxt render the page again, two a second, and in a browser
+      // the first render takes longer than that: they pile up for good.
+      if (request.headers['x-holding'] === 'ask') {
+        response.writeHead(204, {
+          'Cache-Control': 'no-store',
+          ...(live ? {} : { 'X-Holding': encodeURIComponent(line) }),
+        })
+        return response.end()
+      }
       if (!live) {
         response.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
@@ -161,15 +174,24 @@ export const hold = ({ port, host, inner, patience = 120000 }) =>
           `Nuxt has not answered on port ${inner} yet. If it names another port above, stop the demo and start it again.`
         )
       }, patience)
+      // One request at a time, as each has Nuxt render the page. One that has
+      // no answer in a minute is given up on, and the next goes out.
+      let asking = false
       timer = setInterval(async () => {
+        if (asking) return
+        asking = true
         try {
-          const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`)).text()
+          const signal = AbortSignal.timeout(60000)
+          const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`, { signal })).text()
           clearTimeout(late)
           if (live || !worthShowing(html)) return
           live = true
           clearInterval(timer)
           console.log(`The demo is at ${address({ host, port })}`)
-        } catch {}
+        } catch {
+        } finally {
+          asking = false
+        }
       }, 250)
     }
     const close = () => {
