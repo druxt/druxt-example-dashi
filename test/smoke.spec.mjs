@@ -212,6 +212,34 @@ test.describe('smoke', () => {
     await content(page).getByRole('button', { name: 'Search' }).click()
     await expect(page).toHaveURL(/keywords.*soup/)
     await expect(words).toHaveValue('soup')
+    // The link to the search page starts over, and the same words can be
+    // searched for again. The guide covers the footer of so short a page.
+    await page.getByRole('button', { name: 'Hide' }).click()
+    await page
+      .getByRole('navigation', { name: 'Footer' })
+      .getByRole('link', { name: 'Search' })
+      .click()
+    await expect(page).not.toHaveURL(/keywords/)
+    await expect(words).toHaveValue('')
+    await words.fill('soup')
+    await content(page).getByRole('button', { name: 'Search' }).click()
+    await expect(page).toHaveURL(/keywords.*soup/)
+  })
+
+  test('asks Drupal only for the fields an article has', async ({ page }) => {
+    // Drupal refuses the whole request for a field the content type does not
+    // have. The mock answers it, so the request itself is what to look at.
+    const asked = []
+    page.on('request', (request) => {
+      const url = decodeURIComponent(request.url())
+      if (url.includes('/node/article')) asked.push(url)
+    })
+    await page.goto('/')
+    await menu(page).getByRole('link', { name: 'Articles', exact: true }).click()
+    await card(page, 'The Umami guide to our favorite mushrooms').getByRole('link').click()
+    await expect(content(page).getByRole('heading', { level: 1, name: /mushrooms/ })).toBeVisible()
+    expect(asked.some((url) => url.includes('field_featured_image'))).toBe(true)
+    expect(asked.filter((url) => url.includes('field_recipe'))).toEqual([])
   })
 
   test('the frontend components page draws each code component', async ({ page }) => {

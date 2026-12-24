@@ -32,6 +32,8 @@ describe('findPrivateRefs', () => {
     ['http://[::ffff:a00:c]/', '::ffff:a00:c'],
     ['http://[::FFFF:c0a8:114]/', '::FFFF:c0a8:114'],
     ['http://forge.local?contact=user@example.org', 'forge.local'],
+    ['http://127.cms.internal/', '127.cms.internal'],
+    ['1http://forge.local/', 'forge.local'],
     ['http://forge.local#user@example.org', 'forge.local'],
   ])('finds the private host in %s', (text, host) => {
     expect(hosts(text)).toContain(host)

@@ -134,6 +134,11 @@ describe('spare', () => {
     const taken = Array.from({ length: 20 }, (_, index) => 40000 + index)
     expect(await spare(40000, taken)).toBeNull()
   })
+
+  test('stops at the last port there is', async () => {
+    expect(await spare(65535, [65535])).toBeNull()
+    expect(await spare(65536)).toBeNull()
+  })
 })
 
 describe('hold', () => {
@@ -330,6 +335,19 @@ describe('hold', () => {
     await site.stopNuxt()
     const { error } = await upgrade(site.port)
     expect(error).toBeDefined()
+  })
+
+  test('says so in the terminal, once, when Nuxt never answers', async () => {
+    const { warn } = console
+    const said = []
+    console.warn = (line) => said.push(line)
+    closing.push(async () => (console.warn = warn))
+    const inner = await freePort()
+    const held = await hold({ port: await freePort(), host: '127.0.0.1', inner, patience: 50 })
+    closing.push(async () => held.close())
+    held.watch()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(said).toEqual([expect.stringContaining(`port ${inner}`)])
   })
 
   test('rejects when the port is taken', async () => {

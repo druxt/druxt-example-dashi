@@ -210,24 +210,6 @@
       ]
     },
     {
-      "id": "GHSA-c7qv-q95q-8v27",
-      "package": "http-proxy-middleware",
-      "severity": "high",
-      "title": "Denial of service in http-proxy-middleware",
-      "through": [
-        "druxt-site"
-      ]
-    },
-    {
-      "id": "GHSA-hvp5-3mrg-q5hg",
-      "package": "http-proxy-middleware",
-      "severity": "high",
-      "title": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Upgrade` request to a path outside `pathFilter` followed by a TCP RST (ws: true)",
-      "through": [
-        "druxt-site"
-      ]
-    },
-    {
       "id": "GHSA-2p57-rm9w-gvfp",
       "package": "ip",
       "severity": "high",

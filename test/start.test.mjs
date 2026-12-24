@@ -33,6 +33,14 @@ describe('take', () => {
     expect(take(['dev', '-p', '4000'], '--port', '-p')).toEqual({ value: '4000', rest: ['dev'] })
   })
 
+  test('takes an option written with its value after the short name', () => {
+    expect(take(['dev', '-p4000'], '--port', '-p')).toEqual({ value: '4000', rest: ['dev'] })
+    expect(take(['-H0.0.0.0', '-o'], '--hostname', '-H')).toEqual({
+      value: '0.0.0.0',
+      rest: ['-o'],
+    })
+  })
+
   test('takes an option written with an equals sign', () => {
     expect(take(['--port=4000', 'dev'], '--port', '-p')).toEqual({ value: '4000', rest: ['dev'] })
   })
@@ -459,13 +467,20 @@ describe('running', () => {
     }
   })
 
-  test('is true when the mock and the site both answer, a redirect included', async () => {
+  test.each([
+    ['the loading page', { 'X-Holding': 'Starting' }, ''],
+    ['a page Nuxt drew', {}, '<script>window.__NUXT__={}</script>'],
+    ["Nuxt's loading screen", {}, '<div id="nuxt_loading_screen"></div>'],
+  ])('is true when the mock answers, and the site with %s', async (name, headers, body) => {
     const url = `${await serve((request, response) => response.end())}/jsonapi`
-    const site = await serve((request, response) => {
-      response.writeHead(302, { Location: '/en' })
-      response.end()
-    })
+    const site = await serve((request, response) => response.writeHead(200, headers).end(body))
     await expect(running({ url, site })).resolves.toBe(true)
+  })
+
+  test("is false when another server has the site's port", async () => {
+    const url = `${await serve((request, response) => response.end())}/jsonapi`
+    const site = await serve((request, response) => response.end('<h1>Something else</h1>'))
+    await expect(running({ url, site })).resolves.toBe(false)
   })
 
   test('is false when only the mock answers', async () => {

@@ -92,14 +92,18 @@ describe("opening a step's file", () => {
   const { EventEmitter } = require('node:events')
 
   /** Calls the handler and resolves with the reply's status and what was run. */
-  const call = ({ method = 'POST', file, fails, editor = 'code' } = {}) =>
+  const call = ({ method = 'POST', file, fails, exits = 0, runs, headers, editor = 'code' } = {}) =>
     new Promise((resolve) => {
       const ran = []
       const run = (command, args, options) => {
         ran.push({ command, args, options })
         const child = new EventEmitter()
         child.unref = () => {}
-        setImmediate(() => (fails ? child.emit('error', new Error('ENOENT')) : child.emit('spawn')))
+        setImmediate(() => {
+          if (fails) return child.emit('error', new Error('ENOENT'))
+          child.emit('spawn')
+          if (!runs) child.emit('exit', exits)
+        })
         return child
       }
       const res = {
@@ -110,7 +114,10 @@ describe("opening a step's file", () => {
         },
       }
       const url = file === undefined ? '/' : `/?file=${encodeURIComponent(file)}`
-      opener({ cwd: '/site', run, editor })({ method, url }, res)
+      opener({ cwd: '/site', run, editor, platform: 'linux', wait: 20 })(
+        { method, url, headers },
+        res
+      )
     })
 
   test("opens every file a step names, from the site's directory", async () => {
@@ -191,6 +198,27 @@ describe("opening a step's file", () => {
 
   test('says so when there is no editor to start', async () => {
     expect((await call({ file: [...FILES][0], fails: true })).status).toBe(501)
+  })
+
+  test('says so when the editor ends at once with an error, and not while it runs', async () => {
+    const [file] = FILES
+    expect((await call({ file, exits: 1 })).status).toBe(501)
+    expect((await call({ file, exits: null })).status).toBe(501)
+    expect((await call({ file, runs: true })).status).toBe(204)
+  })
+
+  test.each([
+    [{ 'sec-fetch-site': 'same-origin' }, 204],
+    [{ 'sec-fetch-site': 'cross-site' }, 403],
+    [{ 'sec-fetch-site': 'same-site' }, 403],
+    [{ origin: 'http://localhost:3000', host: 'localhost:3000' }, 204],
+    [{ origin: 'https://elsewhere.example', host: 'localhost:3000' }, 403],
+    [{ origin: 'null', host: 'localhost:3000' }, 403],
+    [{}, 204],
+  ])('opens a file for its own pages only: %j', async (headers, status) => {
+    const reply = await call({ file: [...FILES][0], headers })
+    expect(reply.status).toBe(status)
+    expect(reply.ran).toHaveLength(status === 204 ? 1 : 0)
   })
 
   test('is served while the site runs for editing, and not in a build', () => {

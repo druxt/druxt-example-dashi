@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 /** Development hosts that are meant to be here. */
-const ALLOWED = [/^localhost$/i, /^127\./, /^::1$/]
+const ALLOWED = [/^localhost$/i, /^127(?:\.\d{1,3}){3}$/, /^::1$/]
 
 /** Hosts nobody outside the author's network can resolve. */
 const PRIVATE_HOST = [
@@ -31,15 +31,15 @@ const PRIVATE_HOST = [
 ]
 
 /**
- * Scheme, then the authority's host.
+ * The host after a scheme's `://`, or after `git@`. The scheme itself is not
+ * matched, since looking for one at every character makes a long line slow.
  *
  * Userinfo is stepped over rather than captured, because a git remote often
  * carries it, as in `https://user:token@host/path`, and capturing the user
  * instead of the host would let the whole URL through. It ends before a path,
  * a query or a fragment, so an address in those is never read as the host.
  */
-const URL_HOST =
-  /(?:[a-z][a-z0-9+.-]*:\/\/(?:[^/?#@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)/gi
+const URL_HOST = /(?::\/\/(?:[^/?#@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)/gi
 
 /**
  * The IPv4 address an IPv4-mapped IPv6 address carries, in either of its
@@ -108,7 +108,11 @@ export function lintPrivateRefs(root = ROOT) {
     let text
     try {
       text = fs.readFileSync(path.join(root, file), 'utf8')
-    } catch {
+    } catch (error) {
+      // A submodule is listed as a file and is a directory, and a deleted file
+      // is listed until the deletion is staged. Any other failure would leave
+      // a file unread behind a clean result.
+      if (!['EISDIR', 'ENOENT'].includes(error.code)) throw error
       continue
     }
     if (text.includes('\0')) continue
