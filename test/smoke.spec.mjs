@@ -1,0 +1,270 @@
+import { expect, test } from '@playwright/test'
+
+// The smoke spec: what a visitor to the site sees and does, and nothing about
+// how the site is built. It names pages by their headings and links by their
+// words, so it reads the same site whether Nuxt 2 or a later Nuxt renders it.
+// A port of the site to another Druxt line is done when this file, unchanged,
+// passes on it.
+//
+// Seven of the pages here are Drupal Canvas pages, and a Canvas component the
+// site has no wrapper for is not an error: it renders nothing, or its
+// children with no layout, and the build stays green. So each test asks for
+// words that only a rendered component writes, or for where a component puts
+// what is inside it.
+
+// One width for every run: the menu is a row of links at this width, and the
+// columns the tests measure are side by side.
+test.use({ viewport: { width: 1280, height: 900 } })
+
+let errors
+
+test.beforeEach(({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+})
+
+// A page that throws still paints what the server sent, and then does nothing.
+test.afterEach(() => {
+  expect(errors).toEqual([])
+})
+
+/** The site's own menu, among the page's other navigation. */
+const menu = (page) => page.getByRole('navigation', { name: 'Main' })
+
+/** The page itself, without the header and footer around it. */
+const content = (page) => page.getByRole('main')
+
+/** The trail to the page, which Canvas's breadcrumb block draws. */
+const trail = (page) => content(page).getByRole('navigation', { name: 'Breadcrumb' })
+
+/** A recipe or an article in a list, by its title. */
+const card = (page, name) =>
+  content(page)
+    .getByRole('article')
+    .filter({ has: page.getByRole('link', { name, exact: true }) })
+
+/** Where something is on the page. */
+const box = async (locator) => {
+  await expect(locator).toBeVisible()
+  return locator.boundingBox()
+}
+
+test.describe('smoke', () => {
+  test('the front page is the Canvas page Drupal names as its home', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveTitle(/Home \| Dashi/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    for (const name of ['Home', 'Articles', 'Recipes']) {
+      await expect(menu(page).getByRole('link', { name, exact: true })).toBeVisible()
+    }
+    // The featured recipe: a views block, whose one row is a recipe in the
+    // hero view mode.
+    await expect(content(page).getByText('Featured recipe', { exact: true })).toBeVisible()
+    await expect(
+      content(page).getByRole('heading', { level: 2, name: 'Super easy vegetarian pasta bake' })
+    ).toBeVisible()
+    await expect(
+      content(page).getByRole('link', { name: 'View recipe: Super easy vegetarian pasta bake' })
+    ).toBeVisible()
+    await expect(
+      content(page).getByRole('img', { name: /Mouth watering vegetarian pasta bake/ })
+    ).toBeVisible()
+    // The promoted items: a second views block, an article and then the two
+    // recipes of the display attached to it.
+    await expect(card(page, 'Give your oatmeal the ultimate makeover')).toContainText('Article')
+    await expect(card(page, 'Give your oatmeal the ultimate makeover')).toContainText(
+      /oatmeal is boring, right\?/
+    )
+    await expect(card(page, 'Borscht with pork ribs')).toHaveCount(2)
+    // A heading component, in a section.
+    await expect(
+      content(page).getByRole('heading', {
+        level: 2,
+        name: 'Explore recipes across every type of occasion, ingredient, and skill level',
+      })
+    ).toBeVisible()
+    // The latest recipes: a third views block. Its section asks for four
+    // columns, so the four cards share a row.
+    const latest = []
+    for (const name of ['Borscht with pork ribs', 'Fiery chili sauce']) {
+      latest.push(await box(card(page, name).last()))
+    }
+    for (const name of ['Crema catalana', 'Thai green curry']) {
+      await expect(card(page, name)).toContainText('Recipe')
+      latest.push(await box(card(page, name)))
+    }
+    for (const [index, place] of latest.entries()) {
+      expect(Math.abs(place.y - latest[0].y)).toBeLessThan(2)
+      if (index) expect(place.x).toBeGreaterThan(latest[index - 1].x + latest[index - 1].width)
+    }
+  })
+
+  test('the server sends the front page with its components in it', async ({ page }) => {
+    // The markup as the server sent it: what a crawler and a reader with
+    // scripts off both get.
+    const response = await page.request.get('/')
+    expect(response.status()).toBe(200)
+    const html = await response.text()
+    expect(html).toMatch(/<html[^>]*\slang="en"/)
+    expect(html).toMatch(/<h2[^>]*>\s*Super easy vegetarian pasta bake\s*</)
+    expect(html).toMatch(/<h2[^>]*>\s*Explore recipes across every type of occasion/)
+    expect(html).toMatch(/<h3[^>]*>\s*<a[^>]*>\s*Crema catalana\s*</)
+  })
+
+  test('the menu leads to the recipes, and a card to a recipe', async ({ page }) => {
+    await page.goto('/')
+    await menu(page).getByRole('link', { name: 'Recipes', exact: true }).click()
+    await expect(page).toHaveURL(/\/recipes$/)
+    await expect(page).toHaveTitle(/Recipes \| Dashi/)
+    await expect(content(page).getByRole('heading', { level: 2, name: 'Recipes' })).toBeVisible()
+    // This page's featured recipe is another display of the same view.
+    await expect(
+      content(page).getByRole('link', { name: 'View recipe: Borscht with pork ribs' })
+    ).toBeVisible()
+    await expect(trail(page).getByRole('link', { name: 'Home' })).toBeVisible()
+    await expect(trail(page)).toContainText('Recipes')
+    // Every recipe, each a card: the featured one is not a card.
+    await expect(content(page).getByRole('article').getByRole('heading', { level: 3 })).toHaveCount(
+      10
+    )
+    await expect(card(page, 'Deep mediterranean quiche')).toContainText(/Italian inspired quiche/)
+
+    // A recipe is a node, not a Canvas page. Druxt draws it from its fields.
+    await card(page, 'Fiery chili sauce').getByRole('link').click()
+    await expect(page).toHaveURL(/\/recipes\/fiery-chili-sauce$/)
+    await expect(page).toHaveTitle(/Fiery chili sauce/)
+    await expect(
+      content(page).getByRole('heading', { level: 1, name: 'Fiery chili sauce' })
+    ).toBeVisible()
+    await expect(content(page).getByRole('heading', { name: 'Ingredients' })).toBeVisible()
+    await expect(content(page).getByText('250ml malt vinegar')).toBeVisible()
+    await expect(content(page).getByText(/Preheat the oven to 400°F/)).toBeVisible()
+    await expect(content(page).getByText('Accompaniments', { exact: true })).toBeVisible()
+    await expect(content(page).getByText('50 min', { exact: true })).toBeVisible()
+    await expect(
+      content(page).getByRole('img', { name: /chilies, onions, and garlic/ })
+    ).toBeVisible()
+    await trail(page).getByRole('link', { name: 'Recipes' }).click()
+    await expect(page).toHaveURL(/\/recipes$/)
+  })
+
+  test('the menu leads to the articles, and a card to an article', async ({ page }) => {
+    await page.goto('/')
+    await menu(page).getByRole('link', { name: 'Articles', exact: true }).click()
+    await expect(page).toHaveURL(/\/articles$/)
+    await expect(page).toHaveTitle(/Articles \| Dashi/)
+    const heading = content(page).getByRole('heading', { level: 1, name: 'Articles' })
+    await expect(trail(page)).toContainText('Articles')
+    await expect(content(page).getByRole('article')).toHaveCount(8)
+    // A section keeps what is in it to the page's width, in line with the
+    // site's name in the header.
+    const name = await box(page.getByRole('banner').getByRole('link', { name: 'Dashi' }))
+    expect(Math.abs((await box(heading)).x - name.x)).toBeLessThan(2)
+
+    await card(page, 'The Umami guide to our favorite mushrooms').getByRole('link').click()
+    await expect(page).toHaveURL(/\/articles\/the-umami-guide-to-our-favorite-mushrooms$/)
+    await expect(
+      content(page).getByRole('heading', {
+        level: 1,
+        name: 'The Umami guide to our favorite mushrooms',
+      })
+    ).toBeVisible()
+    await expect(content(page).getByText(/^By \S+/)).toBeVisible()
+    await expect(content(page).getByText('Mushrooms', { exact: true })).toBeVisible()
+    await expect(content(page).getByText(/Try the lovely/)).toBeVisible()
+  })
+
+  test('the page about Dashi has its words beside its picture', async ({ page }) => {
+    await page.goto('/about-dashi')
+    await expect(page).toHaveTitle(/About Dashi \| Dashi/)
+    const heading = content(page).getByRole('heading', { level: 1, name: 'About Dashi' })
+    // A text component, whose words arrive as HTML.
+    await expect(content(page).getByText(/Pronounced/)).toBeVisible()
+    await expect(content(page).getByText('dah-shee', { exact: true })).toBeVisible()
+    // A lead text component.
+    await expect(
+      content(page).getByText(/Dashi is the foundational stock of Japanese cuisine/)
+    ).toBeVisible()
+    // A views block with one picture from the media library.
+    const picture = content(page).getByRole('img', {
+      name: 'Two issues of Dashi Food Magazine, fanned out on a red background',
+    })
+    // A grid puts the group of words and the picture in two columns.
+    const words = await box(heading)
+    expect((await box(picture)).x).toBeGreaterThanOrEqual(words.x + words.width)
+    await expect(
+      content(page).getByRole('heading', { level: 2, name: 'Cooking Up Something New' })
+    ).toBeVisible()
+    await expect(
+      content(page).getByRole('heading', { level: 2, name: 'Same Kitchen, New Stock' })
+    ).toBeVisible()
+    await expect(content(page).getByRole('link', { name: 'pasta bake' })).toBeVisible()
+    await expect(trail(page).getByRole('link', { name: 'Home' })).toBeVisible()
+  })
+
+  test('the search page has a search box', async ({ page }) => {
+    await page.goto('/search')
+    await expect(content(page).getByRole('heading', { level: 1, name: 'Search' })).toBeVisible()
+    // The view's exposed filter. What a search finds is Drupal's to say: the
+    // mock has no search index.
+    const words = content(page).getByRole('searchbox', { name: 'Search recipes and articles' })
+    await words.fill('soup')
+    await content(page).getByRole('button', { name: 'Search' }).click()
+    await expect(page).toHaveURL(/keywords.*soup/)
+    await expect(words).toHaveValue('soup')
+  })
+
+  test('the frontend components page draws each code component', async ({ page }) => {
+    await page.goto('/canvas-external')
+    await expect(page).toHaveTitle(/Frontend components \| Dashi/)
+    // A card, with a menu in its slot.
+    await expect(content(page).getByRole('heading', { name: 'A Druxt card' })).toBeVisible()
+    await expect(content(page).getByText('Props arrive as data.')).toBeVisible()
+    await expect(
+      content(page)
+        .getByRole('navigation', { name: 'main menu' })
+        .getByRole('link', { name: 'Recipes' })
+    ).toBeVisible()
+    // A view. Drupal lists the latest Canvas pages. The mock has no rows for
+    // it, so Druxt Views writes the view's own words for none.
+    await expect(
+      content(page)
+        .getByText('You have not created any pages yet.')
+        .or(content(page).getByRole('link', { name: 'About Dashi' }))
+        .first()
+    ).toBeVisible()
+    // An entity: a recipe, as a teaser.
+    await expect(card(page, 'Fiery chili sauce')).toContainText(
+      /Take care when handling chili peppers/
+    )
+  })
+
+  test("Drupal's own page for a missing page is a panel of words", async ({ page }) => {
+    await page.goto('/404')
+    const heading = content(page).getByRole('heading', {
+      level: 1,
+      name: 'Something doesn’t smell right',
+    })
+    await expect(content(page).getByText(/Whatever was cooking here has boiled over/)).toBeVisible()
+    // A group with a background and padding: its words sit in from the edge
+    // that the site's name in the header marks.
+    const name = await box(page.getByRole('banner').getByRole('link', { name: 'Dashi' }))
+    expect((await box(heading)).x).toBeGreaterThan(name.x + 16)
+    await expect(content(page).getByRole('link', { name: 'front page' })).toHaveAttribute(
+      'href',
+      '/'
+    )
+  })
+
+  test('a path Drupal does not know is a page that says so', async ({ page }) => {
+    const response = await page.goto('/no-such-page')
+    expect(response.status()).toBe(404)
+    await expect(
+      content(page).getByRole('heading', { level: 1, name: 'Page not found' })
+    ).toBeVisible()
+    await content(page).getByRole('link', { name: 'Go to the front page' }).click()
+    await expect(
+      content(page).getByRole('heading', { level: 2, name: 'Super easy vegetarian pasta bake' })
+    ).toBeVisible()
+  })
+})
