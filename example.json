@@ -1,0 +1,26 @@
+{
+  "name": "dashi",
+  "title": "Drupal CMS Dashi",
+  "description": "Drupal CMS's Dashi food magazine on Nuxt 2: Canvas pages rendered through Druxt wrapper components, with recipes and articles from views, styled with Tailwind CSS.",
+  "poster": "docs/poster.webp",
+  "posterWide": "docs/poster-wide.webp",
+  "druxt": "1.0.x",
+  "renderer": "nuxt",
+  "rendererVersion": "2",
+  "ui": "tailwind",
+  "preset": "dashi",
+  "drupal": false,
+  "features": ["canvas", "router", "menu", "breadcrumb", "views", "entity", "metatags", "search"],
+  "drupalOnly": ["search"],
+  "license": "MIT AND GPL-2.0-or-later",
+  "links": {
+    "repository": "https://github.com/druxt/druxt-example-dashi",
+    "stackblitz": "https://stackblitz.com/github/druxt/druxt-example-dashi/tree/1.0.x"
+  },
+  "stackblitz": {
+    "repo": "druxt/druxt-example-dashi",
+    "branch": "1.0.x",
+    "file": "components/druxt/canvas/sdc/dashi-theme/Heading.vue",
+    "view": "both"
+  }
+}

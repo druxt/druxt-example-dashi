@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Change every heading at once",
+    "body": "Drupal builds this page in Canvas, from components. Each heading is one of them, and one Vue file here draws them all. Open the file, swap the line marked - for the line marked +, and save. Every heading on the page changes as you save, with no reload.",
+    "file": "components/druxt/canvas/sdc/dashi-theme/Heading.vue",
+    "find": "<template v-else>{{ headingText }}</template>",
+    "change": "<template v-else>Druxt: {{ headingText }}</template>",
+    "to": "/about-dashi",
+    "go": "Go to About Dashi"
+  },
+  {
+    "title": "Restyle the cards with Tailwind",
+    "body": "The classes in these files are Tailwind's utilities. Tailwind writes the CSS for a class the first time it reads it in a file. Swap the line marked - for the line marked + and save: the word above the title of every card turns green and slants.",
+    "file": "components/dashi/Card.vue",
+    "find": "<p class=\"text-xs font-semibold uppercase tracking-widest text-primary\">{{ kind }}</p>",
+    "change": "<p class=\"text-xs font-semibold uppercase italic tracking-widest text-secondary\">{{ kind }}</p>",
+    "to": "/",
+    "go": "Go to the front page"
+  },
+  {
+    "title": "See what Drupal sends",
+    "body": "There is no Drupal site here. A mock replays the answers a real Drupal CMS site gave, and Druxt cannot tell the difference. The link shows the Canvas pages as Drupal's JSON:API sends them: each has a list of components, and each component the values an editor gave it. The file shows how the site reaches the mock.",
+    "file": "nuxt.config.js",
+    "find": "baseUrl: backend",
+    "href": "/jsonapi/canvas_page/canvas_page",
+    "go": "Open the Canvas pages as JSON"
+  },
+  {
+    "title": "Change the frame around every page",
+    "body": "The header, with Drupal's main menu, and the footer are the site's layout. Swap the line marked - for the line marked + and save: the footer of every page changes.",
+    "file": "layouts/default.vue",
+    "find": "<p><strong>Dashi</strong>, a Drupal CMS site rendered by Druxt.</p>",
+    "change": "<p><strong>Dashi</strong>, a Drupal CMS site I have changed.</p>",
+    "to": "/recipes",
+    "go": "Go to the recipes"
+  }
+]

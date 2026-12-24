@@ -1,0 +1,81 @@
+/* Tailwind's reset, then the classes below, then the utilities Tailwind found
+   in the site's components. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* The width of the page's content, and its gutters. */
+  .page-width {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  /* Dashi's heading sizes, which a heading's text_size input names. Each
+     steps down on a narrow screen. */
+  .heading-responsive-8xl {
+    @apply text-5xl sm:text-7xl lg:text-8xl;
+  }
+  .heading-responsive-7xl {
+    @apply text-4xl sm:text-6xl lg:text-7xl;
+  }
+  .heading-responsive-6xl {
+    @apply text-4xl sm:text-5xl lg:text-6xl;
+  }
+  .heading-responsive-5xl {
+    @apply text-3xl sm:text-4xl lg:text-5xl;
+  }
+  .heading-responsive-4xl {
+    @apply text-3xl lg:text-4xl;
+  }
+  .heading-responsive-3xl {
+    @apply text-2xl lg:text-3xl;
+  }
+  .heading-responsive-2xl {
+    @apply text-xl lg:text-2xl;
+  }
+  .heading-responsive-xl {
+    @apply text-lg lg:text-xl;
+  }
+  .heading-responsive-lg {
+    @apply text-lg;
+  }
+
+  /* Text an editor wrote in Drupal, which arrives as HTML: paragraphs, lists,
+     headings, links and emphasis. The reset takes their looks away, and this
+     gives them back. */
+  .rich-text {
+    @apply leading-relaxed;
+  }
+  .rich-text > * + * {
+    @apply mt-4;
+  }
+  .rich-text a {
+    @apply text-primary underline underline-offset-2;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-2;
+  }
+  .rich-text h2,
+  .rich-text h3 {
+    @apply mt-8 font-serif text-2xl font-semibold;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-primary pl-4 italic;
+  }
+}
+
+/* Drupal's editor writes these classes on an aligned paragraph. They are in
+   no file here, only in the HTML Drupal sends, so they sit outside Tailwind's
+   layers, where Tailwind keeps every rule. */
+.text-align-center {
+  text-align: center;
+}
+.text-align-right {
+  text-align: right;
+}
