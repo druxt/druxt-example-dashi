@@ -115,10 +115,11 @@ named after its id: `sdc.dashi_theme.lead-text` is
 
 - Inputs arrive as props in camelCase. An input named `style` or `class`
   cannot be a prop in Vue 2: read it from `canvas.inputs`.
-- A wrapper for a code component is in `components/druxt/canvas/js/druxt/`:
-  `js.druxt_card` is `Card.vue` there. Do not name a file `DruxtCard.vue`.
-  Nuxt 2 drops the folders' names from a component's name when the file's own
-  name begins with one of them.
+- A wrapper for a code component is in `components/druxt/canvas/js/`, where its
+  id says: `js.acme_banner` is `AcmeBanner.vue`, and `js.druxt_card` is
+  `druxt/Card.vue`. The word "druxt" has to be a folder: Nuxt 2 drops the
+  folders' names from a component's name when the file's own name begins with
+  one of them.
 - Tailwind writes a class only when it reads the whole name in a file. Where
   an option arrives from Drupal as a value, map each value to its classes in
   `utils/dashi.js`, and never build a class name from parts.
