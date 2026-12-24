@@ -54,7 +54,7 @@ const freePort = async () => {
 const front = async (nuxt) => {
   const upstream = await listen(nuxt)
   const port = await freePort()
-  const held = await hold({ port, host: '127.0.0.1', inner: upstream.address().port })
+  const held = await hold({ port, host: '127.0.0.1', inner: upstream.address().port, name: 'demo' })
   closing.push(async () => held.close())
   return { ...held, port, url: `http://127.0.0.1:${port}`, stopNuxt: upstream.stop }
 }
@@ -170,6 +170,7 @@ describe('hold', () => {
     site.say('Starting Nuxt...')
     const waiting = await question()
     expect(waiting.status).toBe(204)
+    expect(waiting.headers.get('x-demo')).toBe('demo')
     expect(decodeURIComponent(waiting.headers.get('x-holding'))).toBe('Starting Nuxt...')
     site.watch()
     await until(async () => !(await question()).headers.has('x-holding'))
@@ -380,6 +381,20 @@ describe('hold', () => {
     closing.push(async () => held.close())
     held.watch()
     await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(said).toEqual([expect.stringContaining(`port ${inner}`)])
+  })
+
+  test('says so when another server has the port Nuxt was to take', async () => {
+    const { warn } = console
+    const said = []
+    console.warn = (line) => said.push(line)
+    closing.push(async () => (console.warn = warn))
+    const other = await listen((request, response) => response.end('<h1>Something else</h1>'))
+    const inner = other.address().port
+    const held = await hold({ port: await freePort(), host: '127.0.0.1', inner, patience: 400 })
+    closing.push(async () => held.close())
+    held.watch()
+    await until(() => said.length)
     expect(said).toEqual([expect.stringContaining(`port ${inner}`)])
   })
 

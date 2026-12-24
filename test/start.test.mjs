@@ -467,20 +467,22 @@ describe('running', () => {
     }
   })
 
-  test.each([
-    ['the loading page', { 'X-Holding': 'Starting' }, ''],
-    ['a page Nuxt drew', {}, '<script>window.__NUXT__={}</script>'],
-    ["Nuxt's loading screen", {}, '<div id="nuxt_loading_screen"></div>'],
-  ])('is true when the mock answers, and the site with %s', async (name, headers, body) => {
+  test("is true when the mock answers, and the demo's own server", async () => {
     const url = `${await serve((request, response) => response.end())}/jsonapi`
-    const site = await serve((request, response) => response.writeHead(200, headers).end(body))
-    await expect(running({ url, site })).resolves.toBe(true)
+    const site = await serve((request, response) =>
+      response.writeHead(204, { 'X-Demo': 'dashi' }).end()
+    )
+    await expect(running({ url, site, name: 'dashi' })).resolves.toBe(true)
   })
 
-  test("is false when another server has the site's port", async () => {
+  test.each([
+    ['another example', { 'X-Demo': 'another' }, ''],
+    ['another Nuxt site', {}, '<script>window.__NUXT__={}</script>'],
+    ['another server', {}, '<h1>Something else</h1>'],
+  ])("is false when %s has the site's port", async (who, headers, body) => {
     const url = `${await serve((request, response) => response.end())}/jsonapi`
-    const site = await serve((request, response) => response.end('<h1>Something else</h1>'))
-    await expect(running({ url, site })).resolves.toBe(false)
+    const site = await serve((request, response) => response.writeHead(200, headers).end(body))
+    await expect(running({ url, site, name: 'dashi' })).resolves.toBe(false)
   })
 
   test('is false when only the mock answers', async () => {
@@ -563,9 +565,9 @@ describe('main', () => {
     const use = parts()
     await main([], use)
     expect(use.calls).toEqual([
-      ['running', { url: api, site: 'http://localhost:3000/' }],
+      ['running', { url: api, site: 'http://localhost:3000/', name: 'dashi' }],
       ['spare', 3001, [3005]],
-      ['hold', { port: 3000, host: 'localhost', inner: 3001 }],
+      ['hold', { port: 3000, host: 'localhost', inner: 3001, name: 'dashi' }],
       ['add', mock],
       ready,
       ['say', 'Starting Nuxt...'],
@@ -579,7 +581,7 @@ describe('main', () => {
     await main(['dev', '-p', '4000', '-H', '0.0.0.0'], use)
     expect(use.calls.slice(1, 3)).toEqual([
       ['spare', 4001, [3005]],
-      ['hold', { port: 4000, host: '0.0.0.0', inner: 4003 }],
+      ['hold', { port: 4000, host: '0.0.0.0', inner: 4003, name: 'dashi' }],
     ])
     expect(use.calls).toContainEqual([
       'add',
@@ -591,7 +593,7 @@ describe('main', () => {
     const use = parts({ sparePort: null })
     await main(['dev', '--port', '4000'], use)
     expect(use.calls).toEqual([
-      ['running', { url: api, site: 'http://localhost:4000/' }],
+      ['running', { url: api, site: 'http://localhost:4000/', name: 'dashi' }],
       ['spare', 4001, [3005]],
       ['add', mock],
       ready,
@@ -617,7 +619,7 @@ describe('main', () => {
     const use = parts({ already: true })
     await main([], use)
     expect(use.calls).toEqual([
-      ['running', { url: api, site: 'http://localhost:3000/' }],
+      ['running', { url: api, site: 'http://localhost:3000/', name: 'dashi' }],
       ['log', 'The demo is already running: open http://localhost:3000/'],
     ])
   })
@@ -625,7 +627,10 @@ describe('main', () => {
   test('finds a demo already running on an IPv6 host', async () => {
     const use = parts({ already: true })
     await main(['dev', '-H', '::1'], use)
-    expect(use.calls[0]).toEqual(['running', { url: api, site: 'http://[::1]:3000/' }])
+    expect(use.calls[0]).toEqual([
+      'running',
+      { url: api, site: 'http://[::1]:3000/', name: 'dashi' },
+    ])
   })
 
   test('has no loading page for a build', async () => {
@@ -649,7 +654,7 @@ describe('main', () => {
     await main([], use)
     expect(use.calls).toEqual([
       ['spare', 3001, []],
-      ['hold', { port: 3000, host: 'localhost', inner: 3001 }],
+      ['hold', { port: 3000, host: 'localhost', inner: 3001, name: 'dashi' }],
       ['log', 'Reading Drupal at https://drupal.example: no mock starts.'],
       ['say', 'Starting Nuxt...'],
       [
