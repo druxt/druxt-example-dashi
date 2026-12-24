@@ -159,6 +159,39 @@ describe('hold', () => {
     }
   })
 
+  test('answers its own page, so that a wait never has Nuxt render the site again', async () => {
+    let rendered = 0
+    const site = await front((request, response) => {
+      rendered++
+      response.end(SITE)
+    })
+    logged()
+    const question = () => fetch(site.url, { headers: { 'X-Holding': 'ask' } })
+    site.say('Starting Nuxt...')
+    const waiting = await question()
+    expect(waiting.status).toBe(204)
+    expect(decodeURIComponent(waiting.headers.get('x-holding'))).toBe('Starting Nuxt...')
+    site.watch()
+    await until(async () => !(await question()).headers.has('x-holding'))
+    for (let time = 0; time < 5; time++) expect((await question()).status).toBe(204)
+    expect(rendered).toBe(1)
+  })
+
+  test('asks Nuxt for one page at a time, however long it takes', async () => {
+    let asked = 0
+    const site = await front((request, response) => {
+      asked++
+      setTimeout(() => response.end(SITE), 900)
+    })
+    logged()
+    site.watch()
+    await until(
+      async () =>
+        !(await fetch(site.url, { headers: { 'X-Holding': 'ask' } })).headers.has('x-holding')
+    )
+    expect(asked).toBe(1)
+  })
+
   test('says the line it is given, in the page and in the header', async () => {
     const site = await front((request, response) => response.end(SITE))
     site.say('Starting Nuxt...')
