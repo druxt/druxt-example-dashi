@@ -8,7 +8,7 @@ Changes to this example are recorded here. The format is
 ### Added
 
 - The example: Drupal CMS's Dashi site, a food magazine, on Druxt 0.26.0 and
-  Nuxt 2, from decoupled-drupal-mock's Dashi preset, 1.0.0-alpha.5, with no
+  Nuxt 2, from decoupled-drupal-mock's Dashi preset, 1.0.0-alpha.6, with no
   Drupal site. Its scripts, guide, tools and pipeline are the ones the Druxt
   examples share.
 - A wrapper component for each of Dashi's six Canvas components the recorded
