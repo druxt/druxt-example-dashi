@@ -6,7 +6,7 @@
   <div class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     <a
       href="#content"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded focus:bg-card focus:px-4 focus:py-2"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-[calc(var(--druxt-example-bar-height,0px)_+_1rem)] focus:z-20 focus:rounded focus:bg-card focus:px-4 focus:py-2"
       >Skip to content</a
     >
     <!-- What every Druxt example has over its site. `druxtExample` in
