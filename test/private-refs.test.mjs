@@ -89,6 +89,10 @@ describe('findPrivateRefs', () => {
     expect(hosts(text)).toEqual([])
   })
 
+  test.each(['http://[', 'http://[::ffff:zz]/', 'http://a%zz/'])('%s is no URL', (text) => {
+    expect(findPrivateRefs(text)).toEqual([])
+  })
+
   test('gives the line each reference is on', () => {
     expect(findPrivateRefs('one\nhttp://a.local\nthree\nhttp://b.local http://c.local')).toEqual([
       { line: 2, host: 'a.local' },

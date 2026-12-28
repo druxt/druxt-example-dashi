@@ -21,13 +21,18 @@ Reading tip: this file reads fine as it is. For a formatted view, press the
 
 The first start takes a few minutes. In GitHub Codespaces, GitHub first shows
 a warning page about a development port in its place: choose Continue. When
-the site appears on the right, you are ready. A green "Try this demo" card
-sits in its corner with the same steps as below.
+the site appears on the right, you are ready.
+
+The dark bar over the site is the example's own. **Try it** opens the same
+steps as below. **Notes** shows and hides the explanations in the pages, and
+each one can show what Drupal sent. **Components** outlines the parts of the
+page: click one to see the file that draws it, and its code. On a phone, these
+two are in the menu. The name on the left goes to the other Druxt examples.
 
 ## Four things to try
 
 Each step names a file. Click it in the file list on the left to open it,
-or press "Open in the editor" on the card. Save with Ctrl+S, or Cmd+S on a
+or press "Open in the editor" in "Try it". Save with Ctrl+S, or Cmd+S on a
 Mac. The site on the right follows.
 
 A change is shown as a diff: the line to take out starts with -, and the
@@ -96,17 +101,19 @@ Near the end, swap this line:
 Save. The footer of every page changes. The header in the same file holds
 Drupal's main menu, which Druxt draws from what Drupal sends.
 
-## Turning the guide off
+## Turning the bar off
 
-The green card is "demo mode". To hide it for now, press Hide on the card.
+The bar's buttons hide the notes and the components, and the browser remembers
+it.
 
-To turn it off, open nuxt.config.js and change this line:
+To have the site alone, open nuxt.config.js. The "druxtExample" section is
+what the bar, the notes and the rest read. Put this in place of the whole
+section:
 
-    - demo: true,
-    + demo: false,
+    druxtExample: false,
 
-To remove it for good, delete that line, remove '~/demo/module' from the
-modules line above it, and delete the demo folder.
+The site draws none of them then. They come from the `@druxt/example-tools`
+package, which every Druxt example shares.
 
 ## Where to go next
 

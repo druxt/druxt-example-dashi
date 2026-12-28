@@ -100,6 +100,15 @@ describe('run', () => {
     command('checker', 'true')
     expect(run('fail', [], tools)).toBe(3)
   })
+
+  test('fails when a signal ended the script', () => {
+    writeFileSync(
+      join(tools, 'package.json'),
+      JSON.stringify({ scripts: { killed: 'kill -9 $$' } })
+    )
+    command('checker', 'true')
+    expect(run('killed', [], tools)).toBe(1)
+  })
 })
 
 describe('from the command line', () => {

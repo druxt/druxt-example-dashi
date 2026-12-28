@@ -6,7 +6,8 @@
     "find": "<template v-else>{{ headingText }}</template>",
     "change": "<template v-else>Druxt: {{ headingText }}</template>",
     "to": "/about-dashi",
-    "go": "Go to About Dashi"
+    "go": "Go to About Dashi",
+    "spotlight": "main h2"
   },
   {
     "title": "Restyle the cards with Tailwind",
@@ -15,7 +16,8 @@
     "find": "<p class=\"text-xs font-semibold uppercase tracking-widest text-primary\">{{ kind }}</p>",
     "change": "<p class=\"text-xs font-semibold uppercase italic tracking-widest text-secondary\">{{ kind }}</p>",
     "to": "/",
-    "go": "Go to the front page"
+    "go": "Go to the front page",
+    "spotlight": "article.group p.uppercase"
   },
   {
     "title": "See what Drupal sends",
@@ -32,6 +34,7 @@
     "find": "<p><strong>Dashi</strong>, a Drupal CMS site rendered by Druxt.</p>",
     "change": "<p><strong>Dashi</strong>, a Drupal CMS site I have changed.</p>",
     "to": "/recipes",
-    "go": "Go to the recipes"
+    "go": "Go to the recipes",
+    "spotlight": "footer p"
   }
 ]

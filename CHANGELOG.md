@@ -8,7 +8,7 @@ Changes to this example are recorded here. The format is
 ### Added
 
 - The example: Drupal CMS's Dashi site, a food magazine, on Druxt 0.26.0 and
-  Nuxt 2, from decoupled-drupal-mock's Dashi preset, 1.0.0-alpha.6, with no
+  Nuxt 2, from decoupled-drupal-mock's Dashi preset, 1.0.0-alpha.7, with no
   Drupal site. Its scripts, guide, tools and pipeline are the ones the Druxt
   examples share.
 - A wrapper component for each of Dashi's six Canvas components the recorded
@@ -30,7 +30,13 @@ Changes to this example are recorded here. The format is
   own in `test/`: the seven Canvas pages, a recipe, an article, the main menu,
   the search box and the "Page not found" page, by headings, links, visible
   text and where the layout components put them.
-- A guide with four things to try, in `DEMO.md` and on the card in the site.
+- Four things to try, in `DEMO.md` and in the site.
+- The bar that the Druxt examples share, from `@druxt/example-tools`. "Try it"
+  has the four changes. "Components" names each part of a page, and shows the
+  code of the file that drew it. The notes explain a Canvas page, a view, a
+  recipe and an article, and show what Drupal answered. The name in the bar
+  goes to the other Druxt examples. The package also has the scripts that
+  start the site.
 - A licence for the Canvas wrappers of Dashi's components and the class
   tables they share, GPL-2.0-or-later. The screenshots are under it too, as
   they show the template's photos. The rest of the example is MIT.

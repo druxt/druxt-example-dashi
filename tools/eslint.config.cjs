@@ -27,7 +27,7 @@ module.exports = [
   },
   {
     // What webpack builds for the browser as well as the server.
-    files: ['**/*.vue', 'mixins/**/*.js', 'utils/**/*.js', 'demo/plugin.js'],
+    files: ['**/*.vue', 'mixins/**/*.js', 'utils/**/*.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {

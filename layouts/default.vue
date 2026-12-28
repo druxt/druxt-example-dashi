@@ -6,12 +6,15 @@
   <div class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
     <a
       href="#content"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded focus:bg-card focus:px-4 focus:py-2"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-[calc(var(--druxt-example-bar-height,0px)_+_1rem)] focus:z-20 focus:rounded focus:bg-card focus:px-4 focus:py-2"
       >Skip to content</a
     >
-    <header class="sticky top-0 z-10 border-b border-line bg-card">
-      <div class="page-width flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
-        <NuxtLink to="/" class="font-serif text-3xl font-semibold tracking-tight text-primary">Dashi</NuxtLink>
+    <!-- What every Druxt example has over its site. `druxtExample` in
+         nuxt.config.js has its settings. -->
+    <DruxtExampleBar />
+    <header class="sticky top-[var(--druxt-example-bar-height,0px)] z-10 border-b border-line bg-card">
+      <div class="page-width flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-2">
+        <NuxtLink to="/" class="font-serif text-2xl font-semibold leading-7 tracking-tight text-primary">Dashi</NuxtLink>
         <!-- DruxtMenu writes the links, and components/druxt/menu/Default.vue
              the list around them. The classes here reach the links from
              outside. -->

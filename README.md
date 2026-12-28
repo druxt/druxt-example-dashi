@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The "Try this demo" card on the site has four small changes to make, and [DEMO.md](DEMO.md) has the same steps.
+Open <http://localhost:3000>. Press **Try it** in the bar for four small changes to make, which [DEMO.md](DEMO.md) has too. **Notes** shows and hides the explanations in the pages, and **Components** shows which file draws each part, and its code.
 
 | Recipes                                                                               | A recipe                                                                                          | Articles                                                          |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |

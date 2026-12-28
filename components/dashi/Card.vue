@@ -4,10 +4,8 @@
   title's link over it.
 
   TRY IT
-  Swap the line that holds {{ kind }} below, the - line for the + line:
-    - <p class="text-xs font-semibold uppercase tracking-widest text-primary">{{ kind }}</p>
-    + <p class="text-xs font-semibold uppercase italic tracking-widest text-secondary">{{ kind }}</p>
-  and save. The word above every card's title turns green and slants.
+  Step 2 of "Try it", in the bar, has the line to change and what to change it
+  to. The word above every card's title turns green and slants.
 
   HOW IT WORKS
   The classes are Tailwind's utilities. Tailwind reads this file as you save

@@ -1,4 +1,8 @@
-import { advisories, compare, rewritten, through, verdict } from '../tools/audit.mjs'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { delimiter, join } from 'node:path'
+
+import { advisories, audit, compare, rewritten, through, verdict } from '../tools/audit.mjs'
 
 /** A lock file: the site and its theme, and what each brings in. */
 const lock = {
@@ -59,6 +63,19 @@ describe('through', () => {
 
   test('does not follow a peer, which the project supplies', () => {
     expect(through(lock, ['node_modules/nuxt'])).not.toContain('site')
+  })
+
+  test('looks in each directory above, and passes over what is not installed', () => {
+    const packages = {
+      '': { dependencies: { site: '1' } },
+      'node_modules/site': { dependencies: { client: '1' } },
+      'node_modules/site/node_modules/client': {
+        dependencies: { words: '1' },
+        optionalDependencies: { missing: '1' },
+      },
+      'node_modules/words': {},
+    }
+    expect(through({ packages }, ['node_modules/words'])).toEqual(['site'])
   })
 
   test('names every one, sorted, for several install paths', () => {
@@ -151,6 +168,29 @@ describe('compare', () => {
 
   test('does not count an accepted advisory of a lower severity as still found', () => {
     expect(compare(found, [{ id: 'GHSA-cli2' }]).stale).toEqual([{ id: 'GHSA-cli2' }])
+  })
+})
+
+describe('audit', () => {
+  // A stand-in npm, first on the path: the real one asks the registry.
+  const bin = mkdtempSync(join(tmpdir(), 'audit-npm-'))
+  const env = { ...process.env, PATH: [bin, process.env.PATH].join(delimiter) }
+  const npm = (script) => {
+    writeFileSync(join(bin, 'npm'), `#!/bin/sh\n${script}\n`)
+    chmodSync(join(bin, 'npm'), 0o755)
+  }
+  afterAll(() => rmSync(bin, { recursive: true, force: true }))
+
+  test("asks npm about a visitor's install, though npm fails when it finds one", () => {
+    npm(`printf '{"asked":"%s"}' "$*"; exit 1`)
+    expect(audit(bin, env)).toEqual({ asked: 'audit --omit=dev --offline=false --json' })
+  })
+
+  test('says why there is no report', () => {
+    npm('echo "no network" >&2')
+    expect(audit(bin, env)).toEqual({ error: { summary: 'no network' } })
+    npm('exit 0')
+    expect(audit(bin, env)).toEqual({ error: { summary: 'npm audit printed no report' } })
   })
 })
 
