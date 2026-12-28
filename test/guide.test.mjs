@@ -12,7 +12,8 @@ describe('the steps', () => {
   test.each(steps.map((step) => [step.title, step]))('%s', (title, step) => {
     expect(step.body).toEqual(expect.any(String))
     if (step.file) expect(existsSync(join(root, step.file))).toBe(true)
-    if (step.find) expect(read(step.file)).toContain(step.find)
+    // Once: a comment with the same line in it is where a reader would change it.
+    if (step.find) expect(read(step.file).split(step.find)).toHaveLength(2)
     if (step.change || step.remove) expect(step.find).toEqual(expect.any(String))
     expect(step.change && step.remove).toBeFalsy()
     if (step.copy) expect(existsSync(join(root, step.copy))).toBe(false)

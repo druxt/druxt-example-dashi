@@ -17,7 +17,7 @@
     "change": "<p class=\"text-xs font-semibold uppercase italic tracking-widest text-secondary\">{{ kind }}</p>",
     "to": "/",
     "go": "Go to the front page",
-    "spotlight": "main article p.uppercase"
+    "spotlight": "article.group p.uppercase"
   },
   {
     "title": "See what Drupal sends",
