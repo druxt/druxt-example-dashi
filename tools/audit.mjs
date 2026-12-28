@@ -202,10 +202,15 @@ export function rewritten(report, list, lock = {}) {
 /**
  * Runs npm's audit of what a visitor installs: no development dependencies.
  * Offline, npm reports no advisories at all, whatever a machine's own setting.
+ *
+ * @param {string} [root] - The directory with the lock file.
+ * @param {object} [env] - The environment npm runs in.
+ * @returns {object} The report, or an error that says why there is none.
  */
-function audit(root = ROOT) {
+export function audit(root = ROOT, env = process.env) {
   const result = spawnSync('npm', ['audit', '--omit=dev', '--offline=false', '--json'], {
     cwd: root,
+    env,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     shell: process.platform === 'win32',

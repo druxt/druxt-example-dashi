@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The header stays under the examples' bar as the page scrolls. A link to a
+   heading, and the panels the bar opens, start below them both. */
+html {
+  scroll-padding-top: calc(var(--druxt-example-bar-height, 0px) + 4rem);
+  --druxt-example-panel-top: 4rem;
+}
+
 @layer components {
   /* The width of the page's content, and its gutters. */
   .page-width {

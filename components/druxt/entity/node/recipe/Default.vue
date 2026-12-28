@@ -5,6 +5,11 @@
     <div class="bg-card">
       <div class="page-width flex flex-col gap-6 py-8">
         <DruxtBreadcrumb />
+        <DruxtExampleNote
+          match="/jsonapi/node/recipe"
+          file="components/druxt/entity/node/recipe/Default.vue"
+          body="Druxt Router asked Drupal what is at this address, and Drupal named a recipe. Druxt Entity then asked for it, with its picture, tags and author in the same request, and drew it with this file. The path of the file is the type and the view mode."
+        />
         <div class="grid items-start gap-8 md:grid-cols-2">
           <img
             v-if="image"

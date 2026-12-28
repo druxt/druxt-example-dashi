@@ -281,8 +281,7 @@ secret-detection:
 # --- Test ---
 #
 
-# The scripts that start the site, the guide's Nuxt module and the tools. None
-# of them needs the site installed.
+# The guide's steps and the tools. None of them needs the site installed.
 test:unit:
   extends: .tools
   stage: test

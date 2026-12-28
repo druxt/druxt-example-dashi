@@ -148,9 +148,8 @@ jobs:
         run: |
           pipx run yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .github/workflows/
 
-  # The scripts that start the site, the guide's Nuxt module and the tools. None
-  # of them needs the site installed. The coverage floor in tools/jest.config.cjs
-  # is what fails here.
+  # The guide's steps and the tools. None of them needs the site installed. The
+  # coverage floor in tools/jest.config.cjs is what fails here.
   test:
     runs-on: ubuntu-latest
     steps:

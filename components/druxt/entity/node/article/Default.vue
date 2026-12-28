@@ -3,6 +3,11 @@
 <template>
   <article class="page-width flex flex-col gap-6 py-8">
     <DruxtBreadcrumb />
+    <DruxtExampleNote
+      match="/jsonapi/node/article"
+      file="components/druxt/entity/node/article/Default.vue"
+      body="Druxt Router asked Drupal what is at this address, and Drupal named an article. Druxt Entity then asked for it, with its picture, tags and author in the same request, and drew it with this file. The path of the file is the type and the view mode."
+    />
     <div class="mx-auto flex w-full max-w-3xl flex-col items-start gap-6 rounded-3xl bg-card p-6 sm:p-10">
       <h1 class="heading-responsive-4xl font-serif font-semibold tracking-tight">{{ title }}</h1>
       <p class="text-sm text-muted-foreground">

@@ -77,8 +77,9 @@ and `npm run lint:attribution` and the pipeline check the rest.
 measured from this repository's own tests. The floor goes up, never down. If a
 change drops coverage, the change needs a test.
 
-The tests cover the scripts that start the site, the loading page, the guide's
-Nuxt module and the tools. They need only the tools installed, not the site.
+The tests cover the guide's steps and the tools. They need only the tools
+installed, not the site. The bar, what it opens and the scripts that start the
+site are `@druxt/example-tools`, which is tested in its own repository.
 
 The site itself is checked in a browser: `npm run test:smoke` runs
 `test/smoke.spec.mjs` with Playwright, which starts the site on the mock and
