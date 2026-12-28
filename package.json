@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@druxt-contrib/canvas": "0.1.0",
-    "@druxt/example-tools": "1.0.0-dev.20261228014456",
+    "@druxt/example-tools": "1.0.0-dev.20261228052810",
     "axios": "0.35.0",
     "decoupled-drupal-mock": "1.0.0-alpha.6",
     "decoupled-drupal-mock-dashi": "1.0.0-alpha.6",
