@@ -5,7 +5,7 @@
   <div>
     <DruxtExampleNote
       class="mb-6"
-      match="/jsonapi/views/recipes"
+      :match="`/jsonapi/views/recipes/${display.id}`"
       file="components/druxt/view/Recipes.vue"
       body="This list is a view in Drupal, which chooses the recipes and their order. Druxt View asks for its results in one request, and Druxt Entity draws each recipe as a card. This file only lays them out."
     />
@@ -23,5 +23,8 @@ import view from '~/mixins/view'
 
 export default {
   mixins: [view],
+  props: {
+    display: { type: Object, default: () => ({}) },
+  },
 }
 </script>

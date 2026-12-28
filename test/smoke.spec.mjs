@@ -94,6 +94,28 @@ test.describe('smoke: the example tools', () => {
     )
   })
 
+  test('a note shows its own page again, after another page', async ({ page }) => {
+    const raw = note(page).getByRole('button', { name: 'Raw JSON:API' })
+    // The page asked for. A page on its way out can take its open note with it,
+    // so each try is short.
+    const asked = async () => {
+      if ((await raw.getAttribute('aria-expanded')) !== 'true') await raw.click({ timeout: 1000 })
+      await expect(note(page)).toContainText('200 OK', { timeout: 1000 })
+      return (await note(page).innerText()).match(/canvas_page\/canvas_page\/[\w-]+/)[0]
+    }
+    let own
+    await page.goto('/')
+    await expect(async () => {
+      own = await asked()
+    }).toPass()
+    await menu(page).getByRole('link', { name: 'Recipes', exact: true }).click()
+    await expect(page).toHaveURL(/recipes$/)
+    await expect(async () => expect(await asked()).not.toBe(own)).toPass()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(async () => expect(await asked()).toBe(own)).toPass()
+  })
+
   test('the components have names, and show the code that drew them', async ({ page }) => {
     await page.goto('/about-dashi')
     await press(bar(page).getByRole('button', { name: 'Components' }), 'aria-pressed', 'true')
