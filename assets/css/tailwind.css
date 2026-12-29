@@ -53,7 +53,10 @@ html {
   .rich-text {
     @apply leading-relaxed;
   }
-  .rich-text > * + * {
+  .rich-text * + p,
+  .rich-text * + ul,
+  .rich-text * + ol,
+  .rich-text * + blockquote {
     @apply mt-4;
   }
   .rich-text a {

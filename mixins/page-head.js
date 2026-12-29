@@ -1,20 +1,14 @@
-// The page's title and meta tags, for a wrapper that is a page of its own.
-// Drupal sends them with the node, in `metatag`.
+import { getHead } from '@druxt-contrib/canvas'
+
+// The page's title and meta tags, for a wrapper that is a page of its own, from
+// the `metatag` field that Drupal's Metatag module adds. Druxt Router sets the
+// canonical link.
 
 export default {
   head() {
     if (!this.page) return {}
-    const { metatag } = (this.entity || {}).attributes || {}
-    const tags = (Array.isArray(metatag) ? metatag : []).filter(
-      (item) => item && item.tag === 'meta' && item.attributes
-    )
-    const title = tags.find(({ attributes }) => attributes.name === 'title')
-    return {
-      ...(title ? { title: title.attributes.content } : {}),
-      meta: tags
-        .filter((item) => item !== title)
-        .map(({ attributes }) => ({ hid: attributes.name || attributes.property, ...attributes })),
-    }
+    const { meta, title } = getHead(((this.entity || {}).attributes || {}).metatag)
+    return { meta, title }
   },
 
   computed: {

@@ -131,6 +131,9 @@ named after its id: `sdc.dashi_theme.lead-text` is
 - Druxt names an entity's wrapper by the view mode of the display Drupal
   has. A node's own page asks for `full` and Drupal answers with `default`, so
   the wrapper for a recipe's page is `node/recipe/Default.vue`.
+- A link goes through `components/dashi/Link.vue`, which asks Druxt's
+  `resolveLink` how an address is reached. Never test an address by hand.
+- A node's formatted text is a slot named after its field.
 - A wrapper that needs a node's picture or terms asks for them with
   `druxt.query.include`, as `mixins/node.js` does, and reads them from
   `entity.included`.

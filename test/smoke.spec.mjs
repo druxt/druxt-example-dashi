@@ -233,6 +233,8 @@ test.describe('smoke', () => {
     expect(html).toMatch(/<h2[^>]*>\s*Super easy vegetarian pasta bake\s*</)
     expect(html).toMatch(/<h2[^>]*>\s*Explore recipes across every type of occasion/)
     expect(html).toMatch(/<h3[^>]*>\s*<a[^>]*>\s*Crema catalana\s*</)
+    // Data that a wrapper was given and did not take, written as an attribute.
+    expect(html).not.toContain('="[object Object]')
   })
 
   test('the menu leads to the recipes, and a card to a recipe', async ({ page }) => {
@@ -324,6 +326,24 @@ test.describe('smoke', () => {
     ).toBeVisible()
     await expect(content(page).getByRole('link', { name: 'pasta bake' })).toBeVisible()
     await expect(trail(page).getByRole('link', { name: 'Home' })).toBeVisible()
+  })
+
+  test('a heading that links to a file in Drupal opens the file', async ({ page }) => {
+    const file = '/sites/default/files/report.txt'
+    await page.route(`**${file}`, (route) => route.fulfill({ body: 'The yearly report' }))
+    // No heading on the recorded pages leads to a file, so this one is given one.
+    await page.route('**/jsonapi/canvas_page/canvas_page/*', async (route) => {
+      const response = await route.fetch()
+      const json = await response.json()
+      for (const { inputs_resolved: inputs } of json.data.attributes.components) {
+        if (inputs && inputs.heading_text === 'Same Kitchen, New Stock') inputs.url = file
+      }
+      await route.fulfill({ response, json })
+    })
+    await page.goto('/')
+    await page.getByRole('link', { name: 'About Dashi', exact: true }).click()
+    await content(page).getByRole('link', { name: 'Same Kitchen, New Stock' }).click()
+    await expect(page.getByText('The yearly report')).toBeVisible()
   })
 
   test('the search page has a search box', async ({ page }) => {

@@ -1,15 +1,10 @@
 <!-- A picture from Drupal's media library, shown on its own: the "About
-     Dashi" page places one through a view. The request for the media asks for
-     its file too. -->
+     Dashi" page places one through a view. Druxt Field draws the image, with
+     the size and the words Drupal has for it. -->
 <template>
-  <img
-    v-if="src"
-    :src="src"
-    :alt="meta.alt || ''"
-    :width="meta.width"
-    :height="meta.height"
-    class="w-full rounded-3xl object-cover"
-  />
+  <div class="[&_img]:w-full [&_img]:rounded-3xl [&_img]:object-cover">
+    <slot name="field_media_image" />
+  </div>
 </template>
 
 <script>
@@ -17,16 +12,6 @@ import { DruxtEntityMixin } from 'druxt-entity'
 
 export default {
   mixins: [DruxtEntityMixin],
-  druxt: {
-    query: { include: ['field_media_image'] },
-  },
-  computed: {
-    file: ({ entity }) => (((entity || {}).relationships || {}).field_media_image || {}).data || {},
-    meta: ({ file }) => file.meta || {},
-    src: ({ entity, file }) => {
-      const included = ((entity || {}).included || []).find((o) => o.id === file.id)
-      return (((included || {}).attributes || {}).uri || {}).url || ''
-    },
-  },
+  inheritAttrs: false,
 }
 </script>

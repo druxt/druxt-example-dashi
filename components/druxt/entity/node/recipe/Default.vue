@@ -48,9 +48,9 @@
       </section>
       <section aria-labelledby="directions">
         <h2 id="directions" class="font-serif text-2xl font-semibold">Directions</h2>
-        <!-- The field's processed value: Drupal has filtered it through the
-             field's text format. -->
-        <div class="rich-text mt-4 text-lg" v-html="directions" />
+        <!-- Druxt Entity gives a slot for each field that Drupal's display
+             shows. -->
+        <div class="rich-text mt-4 text-lg"><slot name="field_content" /></div>
       </section>
     </div>
   </article>
@@ -71,7 +71,6 @@ export default {
     categories() {
       return this.related('field_recipe_category').map((term) => term.attributes.name)
     },
-    directions: ({ attributes }) => (attributes.field_content || {}).processed || '',
     ingredients: ({ attributes }) =>
       (attributes.field_ingredients || []).map((ingredient) => ingredient.trim()).filter(Boolean),
   },
