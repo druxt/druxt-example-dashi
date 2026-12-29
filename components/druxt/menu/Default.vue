@@ -7,10 +7,10 @@
 </template>
 
 <script>
+import { DruxtMenuMixin } from 'druxt-menu'
+
 export default {
+  mixins: [DruxtMenuMixin],
   inheritAttrs: false,
-  props: {
-    items: { type: Array, default: () => [] },
-  },
 }
 </script>

@@ -15,9 +15,9 @@
 </template>
 
 <script>
+import { DruxtBreadcrumbMixin } from 'druxt-breadcrumb'
+
 export default {
-  props: {
-    crumbs: { type: Array, default: () => [] },
-  },
+  mixins: [DruxtBreadcrumbMixin],
 }
 </script>
