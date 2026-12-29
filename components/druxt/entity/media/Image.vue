@@ -12,6 +12,5 @@ import { DruxtEntityMixin } from 'druxt-entity'
 
 export default {
   mixins: [DruxtEntityMixin],
-  inheritAttrs: false,
 }
 </script>

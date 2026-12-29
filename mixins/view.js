@@ -6,7 +6,6 @@ import { VIEW_COLUMNS } from '~/utils/dashi'
 // which the section's wrapper provides. Anywhere else it has three.
 export default {
   mixins: [DruxtViewsViewMixin],
-  inheritAttrs: false,
   inject: { section: { default: () => ({}) } },
   computed: {
     columns() {

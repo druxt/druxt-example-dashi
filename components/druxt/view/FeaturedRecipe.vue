@@ -11,6 +11,5 @@ import { DruxtViewsViewMixin } from 'druxt-views'
 
 export default {
   mixins: [DruxtViewsViewMixin],
-  inheritAttrs: false,
 }
 </script>

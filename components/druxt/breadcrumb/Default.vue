@@ -19,6 +19,5 @@ import { DruxtBreadcrumbMixin } from 'druxt-breadcrumb'
 
 export default {
   mixins: [DruxtBreadcrumbMixin],
-  inheritAttrs: false,
 }
 </script>
