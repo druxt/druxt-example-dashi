@@ -24,9 +24,9 @@
         :height="image.height"
         class="aspect-video w-full rounded-2xl object-cover"
       />
-      <!-- The field's processed value: Drupal has filtered it through the
-           field's text format. -->
-      <div class="rich-text w-full text-lg" v-html="body" />
+      <!-- Druxt Entity gives a slot for each field that Drupal's display
+           shows. -->
+      <div class="rich-text w-full text-lg"><slot name="field_content" /></div>
     </div>
   </article>
 </template>
@@ -37,8 +37,5 @@ import pageHead from '~/mixins/page-head'
 
 export default {
   mixins: [node, pageHead],
-  computed: {
-    body: ({ attributes }) => (attributes.field_content || {}).processed || '',
-  },
 }
 </script>

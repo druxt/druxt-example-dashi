@@ -15,3 +15,11 @@
     </div>
   </div>
 </template>
+
+<script>
+import { DruxtViewsViewMixin } from 'druxt-views'
+
+export default {
+  mixins: [DruxtViewsViewMixin],
+}
+</script>

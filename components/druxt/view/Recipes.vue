@@ -23,8 +23,5 @@ import view from '~/mixins/view'
 
 export default {
   mixins: [view],
-  props: {
-    display: { type: Object, default: () => ({}) },
-  },
 }
 </script>

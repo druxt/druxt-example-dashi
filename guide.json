@@ -3,8 +3,8 @@
     "title": "Change every heading at once",
     "body": "Drupal builds this page in Canvas, from components. Each heading is one of them, and one Vue file here draws them all. Open the file, swap the line marked - for the line marked +, and save. Every heading on the page changes as you save, with no reload.",
     "file": "components/druxt/canvas/sdc/dashi-theme/Heading.vue",
-    "find": "<template v-else>{{ headingText }}</template>",
-    "change": "<template v-else>Druxt: {{ headingText }}</template>",
+    "find": "{{ headingText }}",
+    "change": "Druxt: {{ headingText }}",
     "to": "/about-dashi",
     "go": "Go to About Dashi",
     "spotlight": "main h2"

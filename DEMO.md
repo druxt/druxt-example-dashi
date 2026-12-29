@@ -44,8 +44,8 @@ Open: components/druxt/canvas/sdc/dashi-theme/Heading.vue
 
 In the template, swap this line:
 
-    - <template v-else>{{ headingText }}</template>
-    + <template v-else>Druxt: {{ headingText }}</template>
+    - {{ headingText }}
+    + Druxt: {{ headingText }}
 
 Save. Every heading on the "About Dashi" page now starts with "Druxt:". One
 component draws them all, and the page did not reload.

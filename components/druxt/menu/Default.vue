@@ -11,6 +11,5 @@ import { DruxtMenuMixin } from 'druxt-menu'
 
 export default {
   mixins: [DruxtMenuMixin],
-  inheritAttrs: false,
 }
 </script>

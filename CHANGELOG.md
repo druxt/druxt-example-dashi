@@ -40,3 +40,9 @@ Changes to this example are recorded here. The format is
 - A licence for the Canvas wrappers of Dashi's components and the class
   tables they share, GPL-2.0-or-later. The screenshots are under it too, as
   they show the template's photos. The rest of the example is MIT.
+
+### Fixed
+
+- A button, card or heading that links to a file in Drupal opens the file. It
+  went to "Page not found" before.
+- A view's wrapper no longer writes the view's data as attributes of its HTML.

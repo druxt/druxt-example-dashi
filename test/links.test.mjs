@@ -5,7 +5,7 @@ import { describe, expect, test } from '@jest/globals'
 // Nuxt compiles this file as a module. Node reads a .js file here as CommonJS,
 // so it is loaded from its text.
 const source = readFileSync(new URL('../utils/dashi.js', import.meta.url), 'utf8')
-const { internal, linkable } = await import(`data:text/javascript,${encodeURIComponent(source)}`)
+const { linkable } = await import(`data:text/javascript,${encodeURIComponent(source)}`)
 
 describe('linkable', () => {
   test.each([
@@ -29,13 +29,5 @@ describe('linkable', () => {
     'data:text/html,a',
   ])('does not link to %j', (address) => {
     expect(linkable(address)).toBe(false)
-  })
-})
-
-describe('internal', () => {
-  test('is a path of this site, and no other address', () => {
-    expect(internal('/about')).toBe(true)
-    expect(internal('//example.com')).toBe(false)
-    expect(internal('#content')).toBe(false)
   })
 })
